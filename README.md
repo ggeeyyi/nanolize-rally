@@ -27,4 +27,4 @@ Open [the comparison](http://127.0.0.1:8000/). There is no build step. The site 
 
 GitHub Pages serves the root of `main` with `.nojekyll`. If the site moves, update the canonical and social preview URLs in `index.html`. Other hosts should support HTTP byte ranges for video seeking.
 
-The [rally scene source](https://github.com/NVlabs/nanolize/tree/code2video-rally) lives in NVlabs/nanolize. The [six other films](https://github.com/ggeeyyi/nanolize#nano-code2video) open from their linked originals. OpenAI Sans loads from OpenAI’s CDN with a local DM Sans fallback. The original reference footage, logos and fonts belong to their respective owners.
+The [rally scene source](https://github.com/NVlabs/nanolize/tree/code2video-rally) lives in NVlabs/nanolize. The [six other films](https://github.com/ggeeyyi/nanolize#nano-code2video) open in new tabs on X. OpenAI Sans loads from OpenAI’s CDN with a local DM Sans fallback. The original reference footage, logos and fonts belong to their respective owners.
