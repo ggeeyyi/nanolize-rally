@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fdfdfd">
+  <link rel="canonical" href="https://nanolize.github.io/nanolize-rally/">
+  <title>A rally in the rain · nano-code2video</title>
+  <meta name="description" content="We used GPT-6.3 Astra with the nano-code2video harness to recreate OpenAI’s GPT-Ada rally demo in Blender.">
+  <meta property="og:title" content="A rally in the rain · nano-code2video">
+  <meta property="og:description" content="Two interactive comparisons of a rally drive in Blender.">
+  <meta property="og:image" content="https://nanolize.github.io/nanolize-rally/media/share.jpg">
+  <link rel="icon" href="media/nanolize.png">
+  <link rel="preload" href="media/DMSans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/02-mesh.webp" as="image">
+  <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    if (new URLSearchParams(location.search).get('layout') === 'video-left') {
+      document.documentElement.dataset.layout = 'video-left';
+    }
+  </script>
+  <link rel="stylesheet" href="style.css?v=links1">
+  <script defer src="instruments.js"></script>
+  <script defer src="rally.js?v=grid1"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="link" viewBox="0 0 16 16"><path d="M3.25 12.75l9.25-9.25m-8 .1h8v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="play" viewBox="0 0 20 20"><path fill="currentColor" d="M5 3.82a1.26 1.26 0 0 1 1.9-1.09l10.02 6.18a1.27 1.27 0 0 1 0 2.18L6.9 17.27A1.26 1.26 0 0 1 5 16.18Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 20 20"><rect x="4" y="3" width="4.25" height="14" rx="1.2" fill="currentColor"/><rect x="11.75" y="3" width="4.25" height="14" rx="1.2" fill="currentColor"/></symbol>
+    <symbol id="mute" viewBox="0 0 20 20"><path d="M2 7h3.4L10 3.2v13.6L5.4 13H2zM13.7 7.7l4.6 4.6m0-4.6-4.6 4.6"/></symbol>
+    <symbol id="loud" viewBox="0 0 20 20"><path d="M2 7h3.4L10 3.2v13.6L5.4 13H2zm11.4.3a4.3 4.3 0 0 1 0 5.4m2.5-8.3a8.2 8.2 0 0 1 0 11.2"/></symbol>
+    <symbol id="expand" viewBox="0 0 20 20"><path d="M2.8 11.8v5.4h5.4m-5.1-.3 5.35-5.35m3.35-8.75h5.4v5.4m-.3-5.1-5.35 5.35"/></symbol>
+    <symbol id="shrink" viewBox="0 0 20 20"><path d="M8 17v-5H3m4.8.2L3 17M17 8h-5V3m.2 4.8L17 3"/></symbol>
+    <symbol id="arrows" viewBox="0 0 30 16"><path d="M2 8h10M6.5 3.5 2 8l4.5 4.5M28 8H18m5.5-4.5L28 8l-4.5 4.5"/></symbol>
+  </svg>
+  <main class="shell">
+    <header class="mast">
+      <div class="brand"><img src="media/nanolize.png" width="32" height="32" alt="">nanolize</div>
+      <div class="toolbar" role="group" aria-label="Comparison controls">
+        <div class="switches">
+          <label><input id="sync" type="checkbox" role="switch" checked>Sync playback</label>
+          <label><input id="link-wipes" type="checkbox" role="switch" checked autocomplete="off">Link dividers</label>
+        </div>
+        <div class="quality">
+          <select id="quality" aria-label="Playback quality" autocomplete="off">
+            <option value="auto">Auto · 1080p</option>
+            <option value="4k">4K · 2160p</option>
+            <option value="1080p">1080p</option>
+            <option value="hd">720p</option>
+          </select>
+          <svg aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sr-only" role="status" id="quality-status"></span>
+        </div>
+      </div>
+    </header>
+    <section class="intro">
+      <h1>A rally in the <em>rain</em></h1>
+      <p>We used <strong class="model">GPT-6.3 Astra<span class="model-line astra" aria-hidden="true"></span></strong> with the <span class="model">nano-code2video</span> harness to recreate OpenAI’s <strong class="model">GPT-Ada<span class="model-line ada" aria-hidden="true"></span></strong> rally demo in Blender.</p>
+      <nav class="resources" aria-label="Resources">
+        <a href="https://github.com/NVlabs/nanolize">GitHub<svg aria-hidden="true"><use href="#link"/></svg></a>
+        <a href="https://openai.com/index/voyager/#animation-and-game-development">OpenAI demo<svg aria-hidden="true"><use href="#link"/></svg></a>
+        <a href="https://github.com/NVlabs/nanolize/tree/code2video-rally">Source code<svg aria-hidden="true"><use href="#link"/></svg></a>
+      </nav>
+    </section>
+    <section class="pair">
+      <figure class="compare" id="comparison" data-uhd="nano" data-media="02-mesh">
+        <figcaption id="ours-title"><h2>GPT-6.3 Astra <b>+</b> <strong>nano-code2video</strong></h2>
+          <img class="nvidia" alt="NVIDIA" src="media/nvidia.svg">
+        </figcaption>
+        <div class="stage" role="group" aria-labelledby="ours-title">
+          <div class="picture">
+            <img class="poster" width="1280" height="1440" src="media/02-mesh.webp" fetchpriority="high" alt="">
+            <div class="poster-mask"><img width="1280" height="1440" src="media/02-mesh.webp" alt=""></div>
+            <video class="render-stream" playsinline muted preload="metadata" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+            <canvas class="mesh-preview" width="1280" height="720" aria-hidden="true"></canvas>
+            <span class="label left">Mesh</span>
+            <span class="label right">Final render</span>
+          </div>
+        </div>
+      </figure>
+      <figure class="compare" id="gpt-ada" data-uhd="ada" data-media="03-ada">
+        <figcaption id="ada-title"><h2>GPT-Ada <span id="ada-source" title="OpenAI’s original render and mesh are 1920 × 1080.">1080p source</span></h2>
+          <a class="openai" href="https://openai.com/index/voyager/#animation-and-game-development" target="_blank" rel="noopener noreferrer"><img src="media/openai-symbol.svg" alt=""><img src="media/openai-wordmark.svg" alt="OpenAI"></a>
+        </figcaption>
+        <div class="stage" role="group" aria-labelledby="ada-title">
+          <div class="picture">
+            <img class="poster" width="1280" height="1440" src="media/03-ada.webp" fetchpriority="high" alt="">
+            <div class="poster-mask"><img width="1280" height="1440" src="media/03-ada.webp" alt=""></div>
+            <video class="render-stream" playsinline muted preload="metadata" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+            <canvas class="mesh-preview" width="1280" height="720" aria-hidden="true"></canvas>
+            <span class="label left">Mesh</span>
+            <span class="label right">Final render</span>
+          </div>
+        </div>
+      </figure>
+      <div class="instruments">
+        <div class="stats" aria-hidden="true">
+          <span class="gear"><b id="gear">4</b></span>
+          <span class="speed"><b id="speed">68</b> km/h</span>
+          <span class="tach"></span>
+          <span class="rpm"><b id="rpm">4389</b> rpm</span>
+        </div>
+        <span class="active-ada">GPT-Ada</span>
+        <div class="track">
+          <div class="asphalt"><span class="distance"></span></div>
+          <div class="car-travel" aria-hidden="true">
+            <svg class="racer" viewBox="0 0 68 32" aria-hidden="true">
+              <path d="M3 4h11v3H3zM20 6l3-4h8l2 4" fill="currentColor"/>
+              <path d="M3 24L5 12l5-5q4-2 20-1l14 8 14 2q7 1 7 9H3Z" fill="#a6db19" stroke="#568609"/>
+              <path d="M8 13l5-5h7l-1 5Zm14-5h7l12 6H21Zm6 7h5l-3 9h-5Zm8 0h2l-3 8h-2ZM17 23h27v2H17Z" fill="#121810"/>
+              <path d="M55 17l6 2-5 1Z" fill="white"/>
+              <g fill="#161916" stroke-width="1.1" stroke="#fff"><circle cx="15" cy="24" r="6.5"/><circle cx="52" cy="24" r="6.5"/></g>
+              <g fill="#cbcecb"><circle cx="15" cy="24" r="2.8"/><circle cx="52" cy="24" r="2.8"/></g>
+            </svg>
+          </div>
+          <svg class="finish" aria-hidden="true" viewBox="0 0 22 25"><path d="M1 24V2h19v12H2" stroke="#111" stroke-width="1.6" fill="#fff"/><path d="M1 2h5v4H1zm5 4h5v4H6zm5-4h5v4h-5zm5 4h4v4h-4zM1 10h5v4H1zm10 0h5v4h-5z" fill="#111"/></svg>
+          <input id="seek" type="range" min="0" max="311" step="1" value="0">
+        </div>
+        <output id="clock" aria-live="off"><span id="seconds">03.00</span> <small>s</small></output>
+        <button id="rate" type="button">1.00×</button>
+      </div>
+    </section>
+    <section class="gallery" aria-labelledby="more-films">
+      <h2 id="more-films">More films <span>4K</span></h2>
+      <div class="film-grid">
+        <a class="film-link" href="https://drive.google.com/file/d/1DW38ApL0PU69dqm99T4OlquTJqxGo_gs/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Watch Apollo 11 in 4K on Google Drive (opens in a new tab)">
+          <span class="still">
+            <img src="media/films/apollo.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>3:52</span>
+          </span>
+          <span class="film-title">Apollo 11<svg aria-hidden="true"><use href="#link"/></svg></span>
+        </a>
+        <a class="film-link" href="https://drive.google.com/file/d/1KzHmXiTbbhg-rTtgQUoTNKeg_1saBWh_/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Watch The Watchmaker in 4K on Google Drive (opens in a new tab)">
+          <span class="still">
+            <img src="media/films/watchmaker.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:15</span>
+          </span>
+          <span class="film-title">The Watchmaker<svg aria-hidden="true"><use href="#link"/></svg></span>
+        </a>
+        <a class="film-link" href="https://drive.google.com/file/d/1GaIF0oBFZfzgeVXixqf-ZvgqdcKxVb05/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Watch The Last Bowl in 4K on Google Drive (opens in a new tab)">
+          <span class="still">
+            <img src="media/films/bowl.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:30</span>
+          </span>
+          <span class="film-title">The Last Bowl<svg aria-hidden="true"><use href="#link"/></svg></span>
+        </a>
+        <a class="film-link" href="https://drive.google.com/file/d/1VyM_M5OALiigZHlCvnAtmBKsrOHSyH7M/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Watch Space Elevator in 4K on Google Drive (opens in a new tab)">
+          <span class="still">
+            <img src="media/films/elevator.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:28</span>
+          </span>
+          <span class="film-title">Space Elevator<svg aria-hidden="true"><use href="#link"/></svg></span>
+        </a>
+        <a class="film-link" href="https://drive.google.com/file/d/1Fiuieru_s2ZGkBZeAoKruAmN6ClKtlOy/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Watch Nano Interstellar in 4K on Google Drive (opens in a new tab)">
+          <span class="still">
+            <img src="media/films/interstellar.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:30</span>
+          </span>
+          <span class="film-title">Nano Interstellar<svg aria-hidden="true"><use href="#link"/></svg></span>
+        </a>
+        <a class="film-link" href="https://drive.google.com/file/d/1kIx7Hi4EYEJduqyxwv7TiDxwuEiu7HHE/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Watch Relay Station in 4K on Google Drive (opens in a new tab)">
+          <span class="still">
+            <img src="media/films/relay.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:15</span>
+          </span>
+          <span class="film-title">Relay Station<svg aria-hidden="true"><use href="#link"/></svg></span>
+        </a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
