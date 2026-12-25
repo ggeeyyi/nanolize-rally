@@ -82,6 +82,24 @@
 .lab:not(.is-kept) .scope-key .kept{display:none}
 .scope-view{display:block;width:100%;height:clamp(290px,39svh,440px);margin-top:4px;touch-action:pan-y pinch-zoom;cursor:crosshair}
 
+/* Rain on the glass. */
+.wet .lab-view{cursor:crosshair}
+.lab-rail .gap{flex:1}
+.wet .lab-rail .records{width:auto;margin-right:.35em}
+.wet .lab-rail .records b{width:auto;min-width:5ch;margin-right:.15em}
+.chips.acts{gap:.25em .6em}
+.chips .go{color:#050606}
+.chips .go:before{opacity:1}
+.chips .go:hover{color:#050606}
+.chips .go:hover:before{filter:brightness(1.07)}
+.chips .go:active{transform:translateY(1px)}
+.reel{container-type:inline-size;min-width:0;margin-top:clamp(10px,2svh,22px)}
+.reel-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(5px,1.1cqw,14px)}
+.reel-view{position:absolute;inset:0;display:block;width:100%;height:100%}
+.reel .label{padding:clamp(6px,1.3cqw,13px);font-size:clamp(10px,1.55cqw,13px)}
+.reel .controls button{width:clamp(28px,4.4cqw,36px)}
+.reel figcaption{display:block;height:auto;line-height:1.45;margin-top:clamp(6px,1.1svh,10px)}
+
 @media(orientation:landscape) and (min-height:571px){
   .lede{width:min(100%,49svh);justify-self:end}
 }
@@ -93,6 +111,7 @@
   .chapter{display:flex;flex-direction:column;align-items:stretch;padding-block:clamp(16px,2.6svh,28px) clamp(26px,4svh,44px)}
   .bench,.lede{display:contents}
   .words{order:1}.rig{order:2;margin-top:clamp(6px,1.2svh,14px)}.knobs{order:3;margin-top:clamp(10px,1.8svh,20px)}.scope{order:4;margin-top:clamp(14px,2.4svh,26px)}
+  .reel{order:4;margin-top:clamp(14px,2.4svh,26px)}
   .title{font-size:min(9.6cqi,4.1svh,42px);padding-top:0}
   .scope-view{height:clamp(300px,42svh,420px)}
 }
@@ -100,7 +119,11 @@
   .more{width:min(100%,max(380px,var(--room)))}
   .words,.knobs,.scope{padding-inline:var(--inset)}
 }
+@container (max-width:620px){
+  .wet .lab-rail .mud{display:none}
+}
 @container (max-width:450px){
+  .wet .lab-rail .landing{display:none}
   .lab-rail .records{width:9.9em}
   .scope-key .frames{display:none}
 }

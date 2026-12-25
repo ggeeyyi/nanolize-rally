@@ -16,10 +16,11 @@
   <link rel="preload" href="media/02-mesh.webp" as="image">
   <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=left1">
-  <link rel="stylesheet" href="more.css?v=1">
+  <link rel="stylesheet" href="more.css?v=2">
   <script defer src="instruments.js"></script>
   <script defer src="rally.js?v=grid1"></script>
   <script type="module" src="lab.js?v=1"></script>
+  <script type="module" src="rain.js?v=1"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -62,6 +63,7 @@
       </div>
       <nav class="jump" aria-label="Further down this page">
         <a href="#physics">480 Hz ride<svg aria-hidden="true"><use href="#link"/></svg></a>
+        <a href="#rain">Rain on the glass<svg aria-hidden="true"><use href="#link"/></svg></a>
       </nav>
     </header>
     <section class="intro">
@@ -261,6 +263,90 @@
           </div>
           <p class="hint" id="frame-span"></p>
           <p class="hint" id="port-check" hidden></p>
+        </div>
+      </div>
+    </section>
+    <section class="chapter lab wet" id="rain" aria-labelledby="rain-title">
+      <div class="bench">
+        <figure class="rig">
+          <figcaption>
+            <h2>The glass in <strong class="rain-name">5 mm/h of rain</strong></h2>
+            <div class="chips" role="group" aria-label="View">
+              <button type="button" data-glass="cab">Cab</button>
+              <button type="button" data-glass="glass">Glass</button>
+              <button type="button" data-glass="close">Close up</button>
+            </div>
+          </figcaption>
+          <div class="stage lab-stage">
+            <canvas class="lab-view" role="img" aria-label="The view from behind the driver through the windscreen, with rain drops landing on the glass, running up it and being wiped away. Press the glass to throw muddy water at it."></canvas>
+            <span class="label">Stepped live, by the film’s rules</span>
+            <p class="lab-notes"><span class="rain-tip">Press the glass to throw muddy water at it</span></p>
+            <p class="lab-wait">Fetching the cab and its glass</p>
+            <p class="lab-fail">This picture needs WebGL 2, which this browser has switched off.</p>
+            <div class="controls"><button class="play lab-play" type="button" aria-label="Pause"></button></div>
+          </div>
+          <div class="instruments lab-rail">
+            <div class="stats" aria-hidden="true">
+              <span class="speed"><b id="rain-kmh">100</b> km/h</span>
+              <span class="rpm records"><b id="rain-drops">0</b> drops</span>
+              <span class="rpm records landing"><b id="rain-land">0</b> a second</span>
+              <span class="rpm records mud"><b id="rain-mud">0</b> ml of mud</span>
+            </div>
+            <span class="gap"></span>
+            <output class="clock" aria-live="off"><span id="rain-seconds">00.00</span> <small>s</small></output>
+            <button id="rain-rate" class="rate" type="button" title="Slow the rain down">1.00×</button>
+          </div>
+        </figure>
+        <figure class="reel">
+          <div class="reel-pair">
+            <div class="stage"><canvas class="reel-view" data-half="clay" role="img" aria-label="The film’s windscreen water as a clay render: light drops, runnels and the wiper on dark glass, the camera moving closer."></canvas><span class="label">The film’s water, in clay</span></div>
+            <div class="stage"><canvas class="reel-view" data-half="final" role="img" aria-label="The film’s frames at the ford: a brown sheet of water rises over the windscreen and the wiper cuts through it."></canvas><span class="label">The ford, as filmed</span>
+              <div class="controls"><button class="play reel-play" type="button" aria-label="Play"></button></div></div>
+          </div>
+          <figcaption class="hint">The film’s own run of these rules: 125,692 drops landed in its 40 seconds, and the ford threw two sheets of water 0.30 s apart.</figcaption>
+        </figure>
+      </div>
+      <div class="lede">
+        <div class="words">
+          <h2 class="title" id="rain-title">Rain, one <em>drop</em> at a time</h2>
+          <p>The water on the film’s windscreen is not a texture. Every raindrop has a size drawn from measured rain, lands where the car’s speed carries it and sits as a bead until air and gravity outweigh what holds it to the glass. Then it runs, takes up the beads in its way and sheds new ones behind. The blade clears what it reaches. At the ford a sheet of muddy water crosses the glass, flows, tears and dries to a film. This panel steps the same rules in your browser, over a dry frame of the film.</p>
+        </div>
+        <div class="knobs">
+          <div class="knob">
+            <h3>Rain <span id="rain-note">5 mm/h</span></h3>
+            <div class="chips" role="group" aria-label="Rain">
+              <button type="button" data-rain="light">Light</button>
+              <button type="button" data-rain="film">The film</button>
+              <button type="button" data-rain="steady">Steady</button>
+              <button type="button" data-rain="heavy">Heavy</button>
+              <button type="button" data-rain="burst">Cloudburst</button>
+            </div>
+            <p class="hint" id="rain-hint"></p>
+          </div>
+          <div class="knob">
+            <h3><label for="rain-speed">Speed</label> <span id="rain-speed-note">100 km/h</span></h3>
+            <input id="rain-speed" class="slider" type="range" min="0" max="125" step="1" value="100">
+            <p class="hint" id="rain-speed-hint"></p>
+          </div>
+          <div class="knob">
+            <h3>Wiper <span id="wiper-note">a stroke every 0.82 s</span></h3>
+            <div class="chips" role="group" aria-label="Wiper">
+              <button type="button" data-wiper="off">Off</button>
+              <button type="button" data-wiper="film">The film’s</button>
+              <button type="button" data-wiper="fast">Fast</button>
+            </div>
+          </div>
+          <div class="knob">
+            <h3>Muddy water <span>1 mm thick, 0.7 dirt</span></h3>
+            <div class="chips acts">
+              <button type="button" id="rain-throw" class="go">Throw the ford’s wave</button>
+              <button type="button" id="rain-clean">Clean the glass</button>
+            </div>
+            <p class="hint">Two sheets 0.30 s apart, as the ford throws them in the film. What the blade cannot reach stays on the glass as a film of dirt.</p>
+          </div>
+          <div class="switches">
+            <label><input id="rain-alone" type="checkbox" role="switch" autocomplete="off">Show the water in clay</label>
+          </div>
         </div>
       </div>
     </section>

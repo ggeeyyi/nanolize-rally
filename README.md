@@ -6,6 +6,8 @@ We used GPT-6.3 Astra with the nano-code2video harness to recreate OpenAI’s [G
 
 Below the first screen, a ride laboratory puts the car’s frame on a road. It replays the film’s own 480 Hz vehicle record, or runs the same ride model live in the browser on a test road, and traces each bump from the tyre to the suspension, the seat, the driver’s helmet and the camera mount.
 
+A second chapter puts rain on the windscreen. It steps the rules of the film’s water simulation live: every drop lands, sits, runs, merges and is wiped, and the ford’s muddy water crosses the glass as a sheet that flows, tears and dries to a film. It is drawn over a dry-weather frame of the film, beside the film’s own clay pass and frames of the same glass.
+
 ## Run locally
 
 Clone the repository and serve its root with any static HTTP server. For example, with Python 3 installed, run the following commands.
@@ -28,6 +30,9 @@ Open [the comparison](http://127.0.0.1:8000/). There is no build step. The site 
 - `media/data/telemetry.bin` holds 44 channels of the film’s 480 Hz record (19,201 rows, 16 bits each) behind a JSON header. `media/data/stage.json` holds the run’s statistics and events.
 - `media/vendor/three.module.min.js` is three.js r170 under the MIT license in `three-LICENSE.txt`.
 - The laboratory takes its state from the address for testing: `?road=stage|tarmac|gravel|washboard|potholes|brow`, `kmh=40–125`, `keys=24|60|120|480`, `view=front|side|wheel`, `rate=1|0.25|0.05`, `shake=8`, `t=seconds`, `play=0`.
+- `rain.js` draws the rain panel with WebGL 2 and wires its controls. `pane.js` is a JavaScript port of the pane rules in `water/wet.py` of the rally source: drop sizes and fall speeds, what holds a bead and what moves it, merging, shed beads and trails, the blade, and the thrown sheet on its grid. Two things are not the film’s: the pane’s slope and glass area are fitted to the film’s 125,692 recorded landings (33° from level, 1.19 m²), and water standing more than 2.5 mm thick is removed, because the film’s flow law otherwise lets it pile up where air and gravity balance.
+- `media/lab/cab.jpg` is frame 1933 of the dry-weather film with the parked wiper painted out, `cab-glass.png` is the matte of its windscreen, and `glass.json` maps the pane’s chart onto the frame and holds the blade’s geometry. `media/lab/splash.mp4` stacks the clay pass over the finished frames of the ford.
+- The rain panel takes its state from the address too: `?rain=light|film|steady|heavy|burst`, `rkmh=0–125`, `wiper=off|film|fast`, `glass=cab|glass|close`, `alone=1`, `rrate=1|0.25|0.05`, `rplay=0`, and for stills `warm=seconds` of rain before the first picture and `wash=seconds` since the ford’s wave was thrown.
 - Auto mode adapts to connection and playback conditions. To test a specific resolution, use `?quality=hd`, `?quality=1080p` or `?quality=4k`.
 
 ## Publishing
