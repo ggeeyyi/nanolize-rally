@@ -143,6 +143,21 @@
 @media(hover:hover){.clay-tile:hover img{transform:scale(1.025)}}
 @media(prefers-reduced-motion:reduce){.look-frame img,.look .lab-rail :is(.car-travel,.distance){transition:none!important}}
 
+/* Beside GPT-Ada: one moment of both films, each render over its mesh pass, all four flown to the same part. */
+.pair-stage{background:#fdfdfd}
+.pair-grid{position:absolute;inset:0;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:clamp(2px,.35cqw,4px)}
+.pair-cell{position:relative;overflow:hidden;min-width:0;min-height:0;background:#0b171f}
+.pair-cell img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;transform-origin:0 0;transition:transform .85s cubic-bezier(.4,0,.15,1);pointer-events:none;-webkit-user-drag:none}
+.pair:not(.has-view) .pair-stage{background:#0b171f}
+.pair:not(.has-view) .pair-grid{visibility:hidden}
+.pair .lab-rail .speed{width:auto;min-width:6.6em}
+.pair .lab-rail .speed b{width:auto;min-width:3ch}
+.pair .lab-rail .records{width:auto;min-width:6.2em}
+.pair .lab-rail .records b{width:auto;min-width:3.4ch;margin-right:.15em}
+.pair .lab-rail :is(.car-travel,.distance){transition:transform .85s cubic-bezier(.4,0,.15,1)}
+.pair-card .hint{color:var(--body);min-height:5.8em}
+@media(prefers-reduced-motion:reduce){.pair-cell img,.pair .lab-rail :is(.car-travel,.distance){transition:none!important}}
+
 /* Three weathers: one frame in three upright bands, two dividers. */
 .sky-stage{cursor:ew-resize;--a:33.333%;--b:66.667%}
 .sky .sky-view{cursor:ew-resize}

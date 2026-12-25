@@ -16,11 +16,12 @@
   <link rel="preload" href="media/02-mesh.webp" as="image">
   <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=left1">
-  <link rel="stylesheet" href="more.css?v=4">
+  <link rel="stylesheet" href="more.css?v=5">
   <script defer src="instruments.js"></script>
   <script defer src="rally.js?v=grid1"></script>
   <script type="module" src="lab.js?v=2"></script>
   <script type="module" src="look.js?v=1"></script>
+  <script type="module" src="pair.js?v=1"></script>
   <script type="module" src="sky.js?v=1"></script>
   <script type="module" src="rain.js?v=1"></script>
 </head>
@@ -368,6 +369,63 @@
           <div class="knob look-card">
             <h3 id="look-title">The whole frame <span>frame 306</span></h3>
             <p class="hint" id="look-text" aria-live="polite">One frame of the Rainy film at its full 3840 × 2160. Left of the divider is the film’s own mesh pass: the same frame through the same camera, with a transparent windscreen, the road drawn as a metric lattice and the cab in blue.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="chapter lab pair" id="beside" aria-labelledby="beside-title">
+      <div class="bench">
+        <figure class="rig">
+          <figcaption>
+            <h2><span class="pair-lead">12.71 s in,</span> <strong class="pair-name">the hands</strong></h2>
+            <div class="chips" role="group" aria-label="View">
+              <button type="button" data-pzoom="frame">Whole frame</button>
+              <button type="button" data-pzoom="close">Close up</button>
+            </div>
+          </figcaption>
+          <div class="stage lab-stage pair-stage" tabindex="-1">
+            <div class="pair-grid">
+              <div class="pair-cell"><img alt="GPT-Ada’s final render" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">GPT-Ada</span></div>
+              <div class="pair-cell"><img alt="The final render of nano-code2video" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">nano-code2video</span></div>
+              <div class="pair-cell"><img alt="GPT-Ada’s mesh pass" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">GPT-Ada, mesh</span></div>
+              <div class="pair-cell"><img alt="The mesh pass of nano-code2video" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">nano-code2video, mesh</span></div>
+            </div>
+            <p class="lab-wait">Fetching the two frames</p>
+            <p class="lab-fail">The pictures did not arrive.</p>
+          </div>
+          <div class="instruments lab-rail">
+            <div class="stats" aria-hidden="true">
+              <span class="speed"><b id="pair-n">306</b> <span>of 960</span></span>
+              <span class="rpm records"><b>1080p</b> <span>both</span></span>
+            </div>
+            <div class="track">
+              <div class="asphalt"><span class="distance"></span></div>
+              <div class="car-travel" aria-hidden="true"><svg class="racer" viewBox="0 0 68 32"><use href="#racer"/></svg></div>
+              <svg class="finish" aria-hidden="true" viewBox="0 0 22 25"><use href="#flag"/></svg>
+            </div>
+            <output class="clock" aria-live="off"><span id="pair-seconds">12.71</span> <small>s</small></output>
+          </div>
+        </figure>
+      </div>
+      <div class="lede">
+        <div class="words">
+          <h2 class="title" id="beside-title">Beside <em>GPT-Ada</em></h2>
+          <p>The Rainy film opens with a reconstruction of OpenAI’s Voyager rally demo. Here is one moment of both at the same elapsed time, each over its own mesh pass. Both are 1920 × 1080, the size of the GPT-Ada pictures; ours is scaled down from 3840 × 2160.</p>
+        </div>
+        <div class="knobs">
+          <div class="knob">
+            <h3>The same part <span>5 pairs</span></h3>
+            <div class="chips" role="group" aria-label="Parts to compare">
+              <button type="button" data-pair="hands">Hands</button>
+              <button type="button" data-pair="display">Display</button>
+              <button type="button" data-pair="switches">Switch panel</button>
+              <button type="button" data-pair="road">Road</button>
+              <button type="button" data-pair="water">Standing water</button>
+            </div>
+          </div>
+          <div class="knob pair-card">
+            <h3 id="pair-title">The hands <span>frame 306</span></h3>
+            <p class="hint" id="pair-text" aria-live="polite">Ours: each glove is one skin, remeshed at 1.2 mm and tied to fifteen finger bones, with a knit 0.11 mm deep.</p>
           </div>
         </div>
       </div>
