@@ -100,6 +100,49 @@
 .reel .controls button{width:clamp(28px,4.4cqw,36px)}
 .reel figcaption{display:block;height:auto;line-height:1.45;margin-top:clamp(6px,1.1svh,10px)}
 
+/* Look closer: one frame, its mesh under the divider, marks to fly to. */
+.look-stage{cursor:ew-resize}
+.look-film,.look-frame,.look-final,.look-mesh,.look-spots{position:absolute;inset:0}
+.look-frame{overflow:hidden;opacity:0;visibility:hidden;z-index:1;transition:opacity .4s,visibility 0s .4s}
+.look-frame.on{opacity:1;visibility:visible;z-index:0;transition:none}
+.look-frame img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;transform-origin:0 0;transition:transform .85s cubic-bezier(.4,0,.15,1);pointer-events:none;-webkit-user-drag:none}
+.look-mesh{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.look-film .label{z-index:2}
+.look-film .grip{z-index:3}
+.look-spots{z-index:4;pointer-events:none;transition:opacity .25s}
+.spot{position:absolute;display:flex;align-items:center;gap:.4em;padding:.5em 0;transform:translate(-.55em,-50%);pointer-events:auto;color:#fff;font:500 clamp(10.5px,1.85cqw,14px)/1 var(--sans);letter-spacing:-.012em;white-space:nowrap;filter:drop-shadow(0 1px 2px #0009)}
+.spot.flip{flex-direction:row-reverse;transform:translate(calc(-100% + .55em),-50%)}
+.spot i{flex:none;width:1.1em;height:.92em;background:var(--key);clip-path:polygon(30% 0,100% 0,70% 100%,0 100%)}
+.spot span{padding:.32em .5em;border-radius:3px;background:#0a0d0ec4;transition:background .15s,color .15s}
+.spot:is(:hover,:focus-visible) span{background:var(--key);color:#050606}
+.spot:focus-visible{outline-color:#fff;outline-offset:1px}
+.spot[hidden]{display:none}
+.look.is-close .look-spots,.look.is-clay .look-spots{opacity:0;visibility:hidden}
+.look.is-close .look-tip,.look.is-clay .look-tip{display:none}
+.look-clip{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;background:#0b171f;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.look.is-clay .look-clip{opacity:1;visibility:visible;transition:opacity .3s}
+.look.is-clay .look-film{visibility:hidden}
+.look.is-clay .look-stage{cursor:default}
+.look .controls button[hidden]{display:none}
+.look .lab-rail .speed{width:auto;min-width:6.6em}
+.look .lab-rail .speed b{width:auto;min-width:3ch}
+.look .lab-rail .records{width:auto;min-width:6.2em}
+.look .lab-rail .records b{width:auto;min-width:3.4ch;margin-right:.15em}
+.look:not(.is-clay) .lab-rail .seek{pointer-events:none}
+.look:not(.is-clay) .lab-rail :is(.car-travel,.distance){transition:transform .85s cubic-bezier(.4,0,.15,1)}
+.look-card .hint{color:var(--body);min-height:8.7em}
+.clay h3{font-size:clamp(13px,1.9cqw,16px)}
+.clay-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.3cqw,16px);margin-top:clamp(7px,1.2svh,12px)}
+.clay-tile{display:block;text-align:left;border-radius:5px}
+.clay-tile .still{aspect-ratio:16/9;background:#0b171f}
+.clay-tile .still img{height:100%;object-fit:cover}
+.clay-tile .film-title{font-size:clamp(11.5px,1.75cqw,15px)}
+.clay .duration{font-size:clamp(9.5px,1.3cqw,12px)}
+.clay-tile:is(:hover,:focus-visible) .film-title,.clay-tile[aria-pressed=true] .film-title{color:#507e00}
+.clay-tile[aria-pressed=true] .still{box-shadow:0 0 0 2px #fdfdfd,0 0 0 4px var(--key)}
+@media(hover:hover){.clay-tile:hover img{transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.look-frame img,.look .lab-rail :is(.car-travel,.distance){transition:none!important}}
+
 @media(orientation:landscape) and (min-height:571px){
   .lede{width:min(100%,49svh);justify-self:end}
 }
@@ -117,10 +160,15 @@
 }
 @media(orientation:portrait) and (max-width:635px){
   .more{width:min(100%,max(380px,var(--room)))}
-  .words,.knobs,.scope{padding-inline:var(--inset)}
+  .words,.knobs,.scope,.clay{padding-inline:var(--inset)}
 }
 @container (max-width:620px){
   .wet .lab-rail .mud{display:none}
+}
+@container (max-width:520px){
+  .clay-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .clay-tile .film-title{font-size:12.5px}
+  .clay .duration{font-size:10px}
 }
 @container (max-width:450px){
   .wet .lab-rail .landing{display:none}

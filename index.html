@@ -16,10 +16,11 @@
   <link rel="preload" href="media/02-mesh.webp" as="image">
   <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=left1">
-  <link rel="stylesheet" href="more.css?v=2">
+  <link rel="stylesheet" href="more.css?v=3">
   <script defer src="instruments.js"></script>
   <script defer src="rally.js?v=grid1"></script>
   <script type="module" src="lab.js?v=1"></script>
+  <script type="module" src="look.js?v=1"></script>
   <script type="module" src="rain.js?v=1"></script>
 </head>
 <body>
@@ -63,6 +64,7 @@
       </div>
       <nav class="jump" aria-label="Further down this page">
         <a href="#physics">480 Hz ride<svg aria-hidden="true"><use href="#link"/></svg></a>
+        <a href="#details">Look closer<svg aria-hidden="true"><use href="#link"/></svg></a>
         <a href="#rain">Rain on the glass<svg aria-hidden="true"><use href="#link"/></svg></a>
       </nav>
     </header>
@@ -263,6 +265,107 @@
           </div>
           <p class="hint" id="frame-span"></p>
           <p class="hint" id="port-check" hidden></p>
+        </div>
+      </div>
+    </section>
+    <section class="chapter lab look" id="details" aria-labelledby="details-title">
+      <div class="bench">
+        <figure class="rig">
+          <figcaption>
+            <h2><span class="look-lead">Frame 306,</span> <strong class="look-name">as filmed</strong></h2>
+            <div class="chips" role="group" aria-label="View">
+              <button type="button" data-zoom="frame">Whole frame</button>
+              <button type="button" data-zoom="close">Close up</button>
+            </div>
+          </figcaption>
+          <div class="stage lab-stage look-stage">
+            <div class="look-film">
+              <div class="look-frame on" data-frame="306">
+                <div class="look-final"><img alt="Frame 306 of the film, from behind the driver’s shoulder: gloved hands on the wheel, the helmet’s visor, the dashboard with its switch panel, and a wet road bending into a misty forest beyond a windscreen covered in rain drops." width="1280" height="720" decoding="async" draggable="false" data-small="media/look/f306-s.webp" data-sharp="media/look/f306.webp"></div>
+                <div class="look-mesh"><img alt="" width="1280" height="720" decoding="async" draggable="false" data-small="media/look/m306-s.webp" data-sharp="media/look/m306.webp"></div>
+              </div>
+              <div class="look-frame" data-frame="152">
+                <div class="look-final"><img alt="Frame 152 of the film, the same cockpit: ahead, the wet road mirrors the sky and the trees." width="1280" height="720" decoding="async" draggable="false" data-small="media/look/f152-s.webp" data-sharp="media/look/f152.webp"></div>
+                <div class="look-mesh"><img alt="" width="1280" height="720" decoding="async" draggable="false" data-small="media/look/m152-s.webp" data-sharp="media/look/m152.webp"></div>
+              </div>
+              <span class="label left">Mesh</span>
+              <span class="label right">Final render</span>
+              <input class="divider" type="range" min="0" max="100" step="any" value="57.5" aria-label="Divider between the mesh and the final render">
+              <div class="grip" aria-hidden="true"><div class="handle"><svg viewBox="0 0 30 16"><use href="#arrows"/></svg></div></div>
+              <div class="look-spots"></div>
+            </div>
+            <video class="look-clip" muted loop playsinline preload="none" disablepictureinpicture aria-label="A clay render of the car, cut away"></video>
+            <p class="lab-notes"><span class="look-tip">Press a mark to fly in. Drag to move the divider.</span></p>
+            <p class="lab-wait">Fetching the frame</p>
+            <div class="controls">
+              <button class="look-back" type="button" aria-label="Back to the whole frame" title="Back to the whole frame" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#shrink"/></svg></button>
+              <button class="play look-play" type="button" aria-label="Play" hidden></button>
+            </div>
+          </div>
+          <div class="instruments lab-rail">
+            <div class="stats" aria-hidden="true">
+              <span class="speed"><b id="look-n">306</b> <span id="look-of">of 960</span></span>
+              <span class="rpm records"><b id="look-zoom">4K</b> <span id="look-unit">frame</span></span>
+            </div>
+            <div class="track">
+              <div class="asphalt"><span class="distance"></span></div>
+              <div class="car-travel" aria-hidden="true"><svg class="racer" viewBox="0 0 68 32"><use href="#racer"/></svg></div>
+              <svg class="finish" aria-hidden="true" viewBox="0 0 22 25"><use href="#flag"/></svg>
+              <input id="look-seek" class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Place in the clay clip" disabled>
+            </div>
+            <output class="clock" aria-live="off"><span id="look-seconds">12.71</span> <small>s</small></output>
+          </div>
+        </figure>
+        <figure class="reel clay">
+          <div class="knob"><h3>The same car in clay <span>4 cutaways</span></h3></div>
+          <div class="clay-grid">
+            <button type="button" class="clay-tile" data-clay="chassis">
+              <span class="still"><img src="media/look/clay-chassis.webp" width="640" height="360" alt="" decoding="async" loading="lazy"><span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:11</span></span>
+              <span class="film-title">Rolling chassis</span>
+            </button>
+            <button type="button" class="clay-tile" data-clay="paddle">
+              <span class="still"><img src="media/look/clay-paddle.webp" width="640" height="360" alt="" decoding="async" loading="lazy"><span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:06</span></span>
+              <span class="film-title">Hand on the paddle</span>
+            </button>
+            <button type="button" class="clay-tile" data-clay="suspension">
+              <span class="still"><img src="media/look/clay-suspension.webp" width="640" height="360" alt="" decoding="async" loading="lazy"><span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:09</span></span>
+              <span class="film-title">Suspension</span>
+            </button>
+            <button type="button" class="clay-tile" data-clay="camera">
+              <span class="still"><img src="media/look/clay-camera.webp" width="640" height="360" alt="" decoding="async" loading="lazy"><span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:05</span></span>
+              <span class="film-title">Camera on its mount</span>
+            </button>
+          </div>
+        </figure>
+      </div>
+      <div class="lede">
+        <div class="words">
+          <h2 class="title" id="details-title">Look <em>closer</em></h2>
+          <p>A film goes by at 24 frames a second. This is one of them at its full 3840 × 2160, with the film’s own mesh pass under the divider, so you can tell what was built from what the light does. Pick a detail to fly in: the knit of a glove, a tripped breaker, the cab in the visor, the trees lying in the water on the road.</p>
+        </div>
+        <div class="knobs">
+          <div class="knob">
+            <h3>Modelled <span>4 details</span></h3>
+            <div class="chips" role="group" aria-label="Modelled details">
+              <button type="button" data-look="hands">Hands</button>
+              <button type="button" data-look="wheel">Wheel and display</button>
+              <button type="button" data-look="switches">Switch panel</button>
+              <button type="button" data-look="forest">Forest</button>
+            </div>
+          </div>
+          <div class="knob">
+            <h3>Rendered <span>4 details</span></h3>
+            <div class="chips" role="group" aria-label="Rendered details">
+              <button type="button" data-look="visor">Visor</button>
+              <button type="button" data-look="road">Wet road</button>
+              <button type="button" data-look="water">Standing water</button>
+              <button type="button" data-look="drops">Drops</button>
+            </div>
+          </div>
+          <div class="knob look-card">
+            <h3 id="look-title">The whole frame <span>frame 306</span></h3>
+            <p class="hint" id="look-text" aria-live="polite">One frame of the Rainy film at its full 3840 × 2160. Left of the divider is the film’s own mesh pass: the same frame through the same camera, with a transparent windscreen, the road drawn as a metric lattice and the cab in blue.</p>
+          </div>
         </div>
       </div>
     </section>
