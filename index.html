@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="more.css?v=3">
   <script defer src="instruments.js"></script>
   <script defer src="rally.js?v=grid1"></script>
-  <script type="module" src="lab.js?v=1"></script>
+  <script type="module" src="lab.js?v=2"></script>
   <script type="module" src="look.js?v=1"></script>
   <script type="module" src="rain.js?v=1"></script>
 </head>
@@ -188,18 +188,19 @@
       <div class="bench">
         <figure class="rig">
           <figcaption>
-            <h2>The frame on <strong class="lab-road">the stage</strong></h2>
+            <h2>The chassis on <strong class="lab-road">the stage</strong></h2>
             <div class="chips" role="group" aria-label="View">
               <button type="button" data-view="front">Front</button>
               <button type="button" data-view="side">Side</button>
               <button type="button" data-view="wheel">Wheel</button>
+              <button type="button" data-view="driver">Driver</button>
             </div>
           </figcaption>
           <div class="stage lab-stage">
-            <canvas class="lab-view" role="img" aria-label="The car’s tube frame with its wheels, springs, driver and camera, driving along a road. Drag to look around."></canvas>
+            <canvas class="lab-view" role="img" aria-label="The film’s clay cutaway of the car: roll cage, driver, wheels with their springs and links, and the camera on its mount, driving along a road. Drag to look around."></canvas>
             <span class="label lab-source">Replay of the film’s record</span>
             <p class="lab-notes"><span class="lab-ghost">Grey: 24 poses a second</span><span class="lab-mag" hidden>Helmet and camera motion drawn 8× larger</span></p>
-            <p class="lab-wait">Fetching the film’s 19,201 records</p>
+            <p class="lab-wait">Fetching the film’s 19,201 records and its chassis</p>
             <p class="lab-fail">This picture needs WebGL, which this browser has switched off. The traces below still run.</p>
             <div class="controls"><button class="play lab-play" type="button" aria-label="Pause"></button></div>
           </div>
@@ -231,7 +232,7 @@
       <div class="lede">
         <div class="words">
           <h2 class="title" id="physics-title">Every bump, <em>480</em> times a second</h2>
-          <p>Nothing in the film moves by hand. A model of the car is stepped 480 times a second, fourteen substeps to a record, and what the road does under a tyre travels on through the spring and damper, the body, the driver’s belts and neck, and the rubber mount under the camera. The same model runs here: replay the film’s own record, or drive it down a road of your choice.</p>
+          <p>Nothing in the film moves by hand. A model of the car is stepped 480 times a second, fourteen substeps to a record, and what the road does under a tyre travels on through the spring and damper, the body, the driver’s belts and neck, and the rubber mount under the camera. The same model runs here: replay the film’s own record, or drive it down a road of your choice. The car on the stage is the film’s clay cutaway, half a million triangles from its scene file, with every wheel, strut and link seated the way the film’s rig seats them.</p>
         </div>
         <div class="knobs">
           <div class="knob">

@@ -10,6 +10,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
 const WB = CAR.wheelbase, TR = CAR.track, R_TYRE = CAR.tyreR, WX = CAR.wheelX, WY = CAR.wheelY;
 const WHEELS = ['FL', 'FR', 'RL', 'RR'];
+const CAMERA_J = [-0.596, -0.19, 1.335];    // where the camera's arm clamps to the top bar of the main hoop
 
 // ---- the record: the last seconds of the run, 480 rows a second ---------------------------------------------------
 const FIELDS = ['t', 's', 'v', 'z', 'pitch', 'roll', 'u0', 'u1', 'u2', 'u3', 'q0', 'q1', 'q2', 'q3', 'accZ', 'hx', 'hy', 'hz', 'm0', 'm1', 'm2', 'road'];
@@ -38,7 +39,7 @@ const pick = (name, list, fallback) => list.includes(query.get(name)) ? query.ge
 const state = {
   road: pick('road', Object.keys(ROADS), 'stage'), kmh: clamp(Math.round(+query.get('kmh')) || 0, 0, 125),
   keys: +pick('keys', ['24', '60', '120', '480'], '24'), rate: +pick('rate', ['1', '0.25', '0.05'], '1'),
-  shake: query.get('shake') === '8' ? 8 : 1, view: pick('view', ['front', 'side', 'wheel'], 'front'),
+  shake: query.get('shake') === '8' ? 8 : 1, view: pick('view', ['front', 'side', 'wheel', 'driver'], 'front'),
   playing: !reduce.matches && query.get('play') !== '0', t: +query.get('t') || 0, visible: false,
 };
 if (state.kmh && state.kmh < 40) state.kmh = 40;
@@ -191,120 +192,156 @@ function checkPort() {
 // ---- the picture --------------------------------------------------------------------------------------------------
 const stageEl = $('.lab-stage'), canvas = $('.lab-view');
 let THREE, view = null;
+// The car is the film's own clay cutaway, taken from its scene file: one mesh for every part that moves on its own
+// and every material on it. The file is gzipped; positions are 16-bit steps across each mesh's box, kept as differences.
+async function fetchChassis() {
+  const res = await fetch('media/lab/chassis.bin?v=1');
+  if (!res.ok) throw new Error(res.status);
+  return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+function readChassis(buf) {
+  const n = new DataView(buf).getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), base = 8 + n, nodes = {};
+  for (const g of head.groups) {
+    const q = new Uint16Array(buf.slice(base + g.at, base + g.at + g.nv * 6)), pos = new Float32Array(g.nv * 3);
+    for (let a = 0; a < 3; a++) for (let i = 0, acc = 0, k = g.size[a] / 65535; i < g.nv; i++) { acc = (acc + q[a * g.nv + i]) & 65535; pos[i * 3 + a] = g.lo[a] + acc * k; }
+    const bytes = new Uint8Array(buf, base + g.idx, g.len), idx = new (g.nv > 65535 ? Uint32Array : Uint16Array)(g.nt * 3);
+    for (let i = 0, p = 0, last = 0; i < idx.length; i++) { let z = 0, s = 0, b; do { b = bytes[p++]; z |= (b & 127) << s; s += 7; } while (b & 128); idx[i] = last += (z >>> 1) ^ -(z & 1); }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, base + g.at + g.nv * 6, g.nv * 3), 3, true));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    (nodes[g.node] ||= []).push({geo, mat: head.materials[g.mat].name});
+  }
+  return {nodes, materials: head.materials};
+}
 async function makeView() {
+  const file = fetchChassis().catch(e => { console.warn('chassis model:', e); return null; });   // it comes down while the renderer starts
   THREE = await import('./media/vendor/three.module.min.js');
-  const V = (x, y, z) => new THREE.Vector3(x, z, -y);              // car axes (forward, left, up) to the picture's
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+  const buf = await file;
+  if (!buf) throw new Error('chassis');
+  const model = readChassis(buf);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   const scene = new THREE.Scene(), back = new THREE.Color('#0b171f');
   scene.background = back; scene.fog = new THREE.Fog(back, 9, 30);
   const cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 80);
-  scene.add(new THREE.HemisphereLight('#b9cfe0', '#0a1218', 1.5));
-  const sun = new THREE.DirectionalLight('#ffffff', 2.6);
-  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, {left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 22}); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.02;
+  // The light of the film's clay stage in small: a soft box overhead, a strip ahead, a cyan edge behind and a low
+  // fill at the wheels. The polished parts mirror them; one lamp along the soft box casts the shadows.
+  { const room = new THREE.Scene(), glow = (c, k) => new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide});
+    room.add(new THREE.Mesh(new THREE.SphereGeometry(40, 24, 12), new THREE.MeshBasicMaterial({color: '#111f29', side: THREE.BackSide})));
+    for (const [w, h, m, x, y, z] of [[8, 6, glow('#eaf3fa', 7), 2, 10, -3.4], [10, 1.5, glow('#e8f2f8', 4), 10, 5, 2.4], [9, 1.7, glow('#62c8ea', 5), -5.5, 8.7, 6.6], [7, 2.2, glow('#8ab3d6', 2), -0.8, 3, -9]]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.lookAt(0, 0.6, 0); room.add(p);
+    }
+    try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(room, 0.03).texture; pm.dispose(); } catch {} }
+  scene.add(new THREE.HemisphereLight('#b9cfe0', '#0a1218', 0.55));
+  const sun = new THREE.DirectionalLight('#ffffff', 2.4);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 22}); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.012;
   scene.add(sun, sun.target);
-  const rim = new THREE.DirectionalLight('#7fd3d8', 0.9); rim.position.set(-6, 3, -5); scene.add(rim);
-  const mat = (color, rough = 0.7, more = {}) => new THREE.MeshStandardMaterial({color, roughness: rough, metalness: 0.05, ...more});
-  const clay = mat('#7f97aa'), dark = mat('#1d262d', 0.6), rubber = mat('#1d262d', 0.75, {side: THREE.DoubleSide}), steel = mat('#a9b6c0', 0.45, {metalness: 0.5});
-  const teal = mat('#27a8a6', 0.5), orange = mat('#f28a1e', 0.5), suit = mat('#b3c3cf', 0.85), white = mat('#eef2f5', 0.4);
+  const rim = new THREE.DirectionalLight('#7fd3d8', 0.9); rim.position.set(-6, 3, 5); scene.add(rim);
+  const skin = {};
+  for (const m of model.materials) skin[m.name] = new THREE.MeshStandardMaterial({color: new THREE.Color().setRGB(m.color[0], m.color[1], m.color[2]), roughness: m.rough, metalness: m.metal});
   const faint = (opacity, more = {}) => new THREE.MeshBasicMaterial({color: '#d5dee3', transparent: true, opacity, depthWrite: false, ...more});
-  const ghostMat = faint(0.26), ghostTyre = faint(0.13, {side: THREE.DoubleSide});
-  const UP = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3();
-  const rod = new THREE.CylinderGeometry(1, 1, 1, 10);
-  const link = (mesh, a, b) => {                                       // lay a unit rod from a to b
-    mesh.position.addVectors(a, b).multiplyScalar(0.5);
-    const len = tmp.subVectors(b, a).length();
-    mesh.scale.set(mesh.userData.r, len, mesh.userData.r);
-    mesh.quaternion.setFromUnitVectors(UP, tmp.multiplyScalar(1 / len));
-  };
-  const tube = (parent, m, r, a, b) => {
-    const mesh = new THREE.Mesh(rod, m); mesh.userData.r = r; mesh.castShadow = m !== ghostMat;
-    if (a) link(mesh, a, b);
-    parent.add(mesh); return mesh;
-  };
-  // the frame: one side's nodes, mirrored
-  const N = {fl: [1.62, 0.26, 0.24], fu: [1.62, 0.26, 0.56], al: [0.86, 0.46, 0.20], au: [0.90, 0.50, 0.66], at: [0.30, 0.44, 1.30],
-    bl: [-0.52, 0.46, 0.20], bm: [-0.56, 0.54, 0.66], bt: [-0.54, 0.44, 1.34], rl: [-1.56, 0.30, 0.28], ru: [-1.56, 0.30, 0.74],
-    sf: [1.30, 0.36, 0.76], sr: [-1.30, 0.40, 0.88]};
-  const side = [['fl', 'al'], ['al', 'bl'], ['bl', 'rl'], ['fu', 'au'], ['au', 'bm'], ['bm', 'ru'], ['fl', 'fu'], ['al', 'au'], ['bl', 'bm'], ['rl', 'ru'],
-    ['au', 'at'], ['at', 'bt'], ['bm', 'bt'], ['bt', 'ru'], ['al', 'bm', 1], ['fl', 'au', 1], ['bl', 'ru', 1], ['fu', 'sf', 1], ['au', 'sf', 1], ['bm', 'sr', 1], ['ru', 'sr', 1]];
-  const across = ['fl', 'fu', 'al', 'au', 'at', 'bl', 'bm', 'bt', 'rl', 'ru'];
-  const node = (k, s) => V(N[k][0], s * N[k][1], N[k][2]);
-  function frame(m) {
+  const ghostMat = faint(0.24), ghostTyre = faint(0.13);
+  const part = (name, into) => {                                       // every mesh of one moving part
     const g = new THREE.Group();
-    for (const s of [1, -1]) for (const [a, b, thin] of side) tube(g, m, thin ? 0.016 : 0.023, node(a, s), node(b, s));
-    for (const k of across) tube(g, m, 0.021, node(k, 1), node(k, -1));
-    tube(g, m, 0.016, node('at', 1), node('bt', -1)); tube(g, m, 0.016, node('bm', 1), node('bt', -1));
-    tube(g, m, 0.016, V(0.2, 0.47, 0.2), V(0.2, -0.47, 0.2)); tube(g, m, 0.016, V(-0.16, 0.47, 0.2), V(-0.16, -0.47, 0.2));
+    for (const {geo, mat} of model.nodes[name] || []) { const m = new THREE.Mesh(geo, skin[mat]); m.castShadow = m.receiveShadow = true; g.add(m); }
+    into.add(g); return g;
+  };
+  const shade = (name, into, mat, m) => {                              // one material of a part again, faint, for the kept poses
+    const g = new THREE.Group();
+    for (const p of model.nodes[name] || []) if (p.mat === mat) g.add(new THREE.Mesh(p.geo, m));
+    into.add(g); return g;
+  };
+  // Inside the rig the axes are the car's: forward, left, up. The body carries the driver, the camera and four corners.
+  const rig = new THREE.Group(); rig.rotation.x = -Math.PI / 2; scene.add(rig);
+  const UPZ = new THREE.Vector3(0, 0, 1);
+  const car = new THREE.Group(), ghost = new THREE.Group(); rig.add(car, ghost);
+  part('car', car); shade('car', ghost, 'Cutaway | tube', ghostMat);
+  // the head turns about the base of the neck, so the helmet's centre moves as the record says
+  const shell = model.nodes.head.find(p => p.mat === 'Studio / white').geo; shell.computeBoundingBox();
+  const crown = shell.boundingBox.getCenter(new THREE.Vector3()), NECK = 0.19, neck = new THREE.Vector3(crown.x - 0.015, crown.y, crown.z - NECK);
+  const nod = into => { const g = new THREE.Group(); g.position.copy(neck); into.add(g); return g; };
+  const head = nod(car), ghostHead = nod(ghost);
+  part('head', head).position.copy(neck).negate(); shade('head', ghostHead, 'Studio / white', ghostMat).position.copy(neck).negate();
+  // The camera hangs by the driver's right shoulder. An arm from the cage ends in two rubber isolators and a socket;
+  // under the socket sits the ball, and everything below the ball turns as the record's mount does.
+  const pivot = new THREE.Vector3(...CAR.pivot), lens = new THREE.Vector3(...CAR.cam).sub(pivot);
+  const tube = skin['Cutaway | tube'], dark = skin['Studio / dark'], bright = skin['Cutaway | bright'], rubber = skin['Studio / rubber'];
+  const basis = (g, x, y, z) => g.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(...x), new THREE.Vector3(...y), new THREE.Vector3(...z)));
+  const rodGeo = new THREE.CylinderGeometry(1, 1, 1, 28).rotateX(Math.PI / 2).translate(0, 0, 0.5);      // a unit rod along z
+  const bar = (into, m, r, a, b) => {
+    const mesh = new THREE.Mesh(rodGeo, m), d = b.clone().sub(a), len = d.length();
+    mesh.position.copy(a); mesh.quaternion.setFromUnitVectors(UPZ, d.multiplyScalar(1 / len)); mesh.scale.set(r, r, len);
+    mesh.castShadow = mesh.receiveShadow = true; into.add(mesh); return mesh;
+  };
+  const block = (into, m, x, y, z, at) => { const b = new THREE.Mesh(new THREE.BoxGeometry(x, y, z), m); b.position.copy(at); b.castShadow = b.receiveShadow = true; into.add(b); return b; };
+  const slab = new THREE.Shape(); { const w = 0.041, h = 0.033, r = 0.012;
+    slab.moveTo(-w + r, -h); slab.lineTo(w - r, -h); slab.quadraticCurveTo(w, -h, w, -h + r); slab.lineTo(w, h - r); slab.quadraticCurveTo(w, h, w - r, h);
+    slab.lineTo(-w + r, h); slab.quadraticCurveTo(-w, h, -w, h - r); slab.lineTo(-w, -h + r); slab.quadraticCurveTo(-w, -h, -w + r, -h); }
+  const bodyGeo = basis(new THREE.ExtrudeGeometry(slab, {depth: 0.085, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 3, curveSegments: 6}), [0, 1, 0], [0, 0, 1], [1, 0, 0]).translate(-0.093, 0, 0);
+  const barrel = [[0, 0], [0.027, 0], [0.027, 0.010], [0.0305, 0.013]];             // radius, distance along the lens
+  for (let x = 0.015; x < 0.0395; x += 0.002) barrel.push([Math.round(x * 500) % 2 ? 0.0305 : 0.0328, x]);   // the focus ring
+  barrel.push([0.0305, 0.041], [0.029, 0.043], [0.029, 0.052], [0.0312, 0.054], [0.0312, 0.058], [0.029, 0.060], [0.029, 0.066], [0.035, 0.072], [0.035, 0.088],
+    [0.041, 0.096], [0.041, 0.112], [0.0385, 0.112], [0.034, 0.098], [0.031, 0.094], [0, 0.094]);
+  const lensGeo = basis(new THREE.LatheGeometry(barrel.map(([r, x]) => new THREE.Vector2(r, x)), 48), [0, 1, 0], [1, 0, 0], [0, 0, -1]);
+  const camera = (into, m) => {                                        // the real one, or with m its faint copy
+    const g = new THREE.Group(); g.position.copy(lens); g.rotation.set(0, 0.15, 0.31, 'ZYX'); into.add(g);
+    for (const [geo, mat] of [[bodyGeo, skin['Cutaway | orange']], [lensGeo, dark]]) { const x = new THREE.Mesh(geo, m || mat); x.castShadow = x.receiveShadow = !m; g.add(x); }
+    if (m) return g;
+    const eyeGlass = new THREE.Mesh(new THREE.CircleGeometry(0.031, 40).rotateY(Math.PI / 2), skin['Cutaway | shield']); eyeGlass.position.x = 0.0945; g.add(eyeGlass);
+    block(g, dark, 0.07, 0.052, 0.006, new THREE.Vector3(-0.05, 0, 0.04));                 // top plate
+    block(g, dark, 0.026, 0.06, 0.05, new THREE.Vector3(-0.112, 0, -0.004));               // battery
+    block(g, bright, 0.004, 0.02, 0.012, new THREE.Vector3(-0.126, 0.012, 0.008));
+    for (const y of [-0.045, 0.045]) block(g, dark, 0.05, 0.004, 0.04, new THREE.Vector3(-0.05, y, 0));   // side plates of its cage
+    const f = 0.55, w = 0.2, h = 0.11, o = new THREE.Vector3(0.1, 0, 0), c = [[w, h], [-w, h], [-w, -h], [w, -h]].map(([y, z]) => new THREE.Vector3(f, y, z)), pts = [];
+    for (let i = 0; i < 4; i++) pts.push(o, c[i], c[i], c[(i + 1) % 4]);                 // what the lens sees
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: '#f6a74b', transparent: true, opacity: 0.8})));
     return g;
-  }
-  const car = frame(clay), ghost = frame(ghostMat);
-  scene.add(car, ghost);
-  // the driver, on the left
-  const body = new THREE.Group(); car.add(body);
-  const box = (m, w, h, d, at, rz = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.copy(at); b.rotation.z = rz; b.castShadow = true; body.add(b); return b; };
-  box(clay, 0.46, 0.07, 0.42, V(-0.06, 0.37, 0.33)); box(clay, 0.08, 0.66, 0.42, V(-0.36, 0.37, 0.66), -0.2);
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.125, 0.3, 6, 14), suit); torso.position.copy(V(-0.2, 0.37, 0.7)); torso.rotation.z = -0.16; torso.castShadow = true; body.add(torso);
-  for (const s of [1, -1]) {
-    tube(body, suit, 0.045, V(-0.2, 0.37 + 0.17 * s, 0.86), V(0.12, 0.37 + 0.2 * s, 0.68)); tube(body, suit, 0.04, V(0.12, 0.37 + 0.2 * s, 0.68), V(0.42, 0.37 + 0.15 * s, 0.82));
-    tube(body, suit, 0.06, V(-0.08, 0.37 + 0.1 * s, 0.42), V(0.42, 0.37 + 0.1 * s, 0.46)); tube(body, suit, 0.05, V(0.42, 0.37 + 0.1 * s, 0.46), V(0.86, 0.37 + 0.09 * s, 0.3));
-  }
-  const wheelRim = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.016, 8, 28), dark); wheelRim.position.copy(V(0.45, 0.37, 0.82)); wheelRim.rotation.set(0, Math.PI / 2, 0); wheelRim.rotateX(0.38); body.add(wheelRim);
-  tube(body, clay, 0.018, V(0.45, 0.37, 0.82), V(0.9, 0.37, 0.64));
-  const helmetRest = V(...CAR.helmet), ball = new THREE.SphereGeometry(CAR.helmetR, 28, 20);
-  const helmet = new THREE.Group(); body.add(helmet);
-  const shell = new THREE.Mesh(ball, white); shell.castShadow = true;
-  const visor = new THREE.Mesh(new THREE.SphereGeometry(CAR.helmetR * 1.02, 20, 10, Math.PI - 0.95, 1.9, 1.02, 0.56), dark);
-  helmet.add(shell, visor);
-  const ghostHelmet = new THREE.Mesh(ball, ghostMat); ghost.add(ghostHelmet);
-  // the camera on its soft mount, behind the driver's right shoulder
-  const pivot = V(...CAR.pivot), joint = V(...CAR.joint), lens = V(...CAR.cam).sub(pivot);
-  tube(car, clay, 0.014, V(-0.54, -0.08, 1.34), joint);
-  const knuckle = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 10), steel); knuckle.position.copy(joint); car.add(knuckle);
-  const mount = new THREE.Group(); mount.position.copy(pivot); car.add(mount);
-  tube(mount, steel, 0.012, joint.clone().sub(pivot), new THREE.Vector3());
-  tube(mount, steel, 0.012, new THREE.Vector3(), lens);
-  const camGeo = new THREE.BoxGeometry(0.1, 0.07, 0.075), YAW = 0.31;
-  const camBox = new THREE.Mesh(camGeo, orange); camBox.position.copy(lens); camBox.rotation.y = YAW; camBox.castShadow = true; mount.add(camBox);
-  { const f = 0.55, w = 0.2, hgt = 0.11, pts = [];                    // what the lens sees, as four edges and a rectangle
-    const dir = (a, b) => new THREE.Vector3(Math.cos(YAW) * f - Math.sin(YAW) * a, b, -Math.sin(YAW) * f - Math.cos(YAW) * a).add(lens);
-    const c = [dir(w, hgt), dir(-w, hgt), dir(-w, -hgt), dir(w, -hgt)];
-    for (let i = 0; i < 4; i++) pts.push(lens, c[i], c[i], c[(i + 1) % 4]);
-    mount.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: '#f6a74b', transparent: true, opacity: 0.8}))); }
-  const ghostMount = new THREE.Group(); ghostMount.position.copy(pivot); ghost.add(ghostMount);
-  const ghostCam = new THREE.Mesh(camGeo, ghostMat); ghostCam.position.copy(lens); ghostCam.rotation.y = YAW; ghostMount.add(ghostCam);
-  // wheels, arms and springs
-  const profile = []; { const w = 0.115, add = (x, r) => profile.push(new THREE.Vector2(r, x));
-    add(-w, R_TYRE - 0.1); add(-w, R_TYRE - 0.03);
-    for (let i = 0; i <= 10; i++) { const x = -w + 0.008 + (2 * w - 0.028) * i / 10, r = R_TYRE - (i % 2 ? 0.012 : 0); add(x, r); add(x + 0.012, r); }
-    add(w, R_TYRE - 0.03); add(w, R_TYRE - 0.1); }
-  const tyreGeo = new THREE.LatheGeometry(profile, 40); tyreGeo.rotateX(Math.PI / 2);
-  const rimGeo = new THREE.CylinderGeometry(R_TYRE - 0.095, R_TYRE - 0.095, 0.16, 28); rimGeo.rotateX(Math.PI / 2);
-  const spoke = new THREE.BoxGeometry(0.4, 0.035, 0.17);
-  const helix = (() => { const pts = [], turns = 7; for (let i = 0; i <= turns * 16; i++) { const a = i / 16 * 6.2832; pts.push(new THREE.Vector3(Math.cos(a) * 0.052, i / (turns * 16) - 0.5, Math.sin(a) * 0.052)); }
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), turns * 16, 0.011, 6); })();
+  };
+  const mount = new THREE.Group(), ghostMount = new THREE.Group();
+  for (const g of [mount, ghostMount]) { g.position.copy(pivot); g.rotation.order = 'XZY'; }
+  car.add(mount); ghost.add(ghostMount);
+  camera(mount); camera(ghostMount, ghostMat);
+  { const ball = new THREE.Mesh(new THREE.SphereGeometry(0.017, 24, 16), bright); ball.castShadow = true; mount.add(ball);
+    const foot = new THREE.Vector3(lens.x - 0.02, lens.y + 0.012, 0.004);
+    bar(mount, bright, 0.007, new THREE.Vector3(), foot); block(mount, dark, 0.03, 0.03, 0.012, foot);
+    const up = z => new THREE.Vector3(pivot.x, pivot.y, pivot.z + z), J = new THREE.Vector3(CAMERA_J[0], CAMERA_J[1], CAMERA_J[2]);
+    bar(car, dark, 0.021, up(0.004), up(0.026));                                         // socket
+    for (const z of [0.026, 0.054]) { bar(car, rubber, 0.025, up(z), up(z + 0.024)); bar(car, bright, 0.028, up(z + 0.024), up(z + 0.028)); }
+    bar(car, tube, 0.011, up(0.082), J);                                                 // arm to the cage
+    bar(car, dark, 0.031, J.clone().add(new THREE.Vector3(0, -0.028, 0)), J.clone().add(new THREE.Vector3(0, 0.028, 0)));
+    bar(car, bright, 0.006, J.clone().add(new THREE.Vector3(0.036, -0.016, 0)), J.clone().add(new THREE.Vector3(-0.036, -0.016, 0)));
+    bar(car, bright, 0.006, J.clone().add(new THREE.Vector3(0.036, 0.016, 0)), J.clone().add(new THREE.Vector3(-0.036, 0.016, 0))); }
+  // Wheels, struts and links, placed the way the film's rig places them. The right-hand corners are the left ones in a mirror.
+  const HX = WB / 2, HY = TR / 2, FOOT = new THREE.Vector3(0, -0.164, -0.072);
   const corners = [0, 1, 2, 3].map(i => {
-    const front = i < 2, s = WY[i] > 0 ? 1 : -1, x = WX[i];
-    const g = new THREE.Group(); g.position.copy(V(x, WY[i], R_TYRE)); scene.add(g);
-    const spin = new THREE.Group(); g.add(spin);
-    const tyre = new THREE.Mesh(tyreGeo, rubber); tyre.castShadow = true; spin.add(tyre, new THREE.Mesh(rimGeo, steel));
-    for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(spoke, clay); b.rotation.z = k * Math.PI / 3; spin.add(b); }
-    const shade = new THREE.Mesh(tyreGeo, ghostTyre); shade.position.copy(g.position); scene.add(shade);
-    const inner = front ? [[1.5, 0.27, 0.25], [1.06, 0.4, 0.22], [1.48, 0.28, 0.52], [1.1, 0.42, 0.56]] : [[-1.06, 0.42, 0.24], [-1.5, 0.3, 0.28], [-1.1, 0.44, 0.58], [-1.48, 0.31, 0.62]];
-    const top = N[front ? 'sf' : 'sr'], spring = new THREE.Mesh(helix, front ? orange : teal);
-    spring.userData.r = 1; spring.castShadow = true; scene.add(spring);
-    return {g, spin, shade, s, x, in: inner.map(p => V(p[0], s * p[1], p[2])), top: V(top[0], s * top[1], top[2]), spring,
-      arms: [0, 1, 2, 3].map(() => tube(scene, clay, 0.016)), damper: tube(scene, steel, 0.022),
-      lo: new THREE.Vector3(), hi: new THREE.Vector3(), foot: new THREE.Vector3(), w: [0, 1, 2, 3].map(() => new THREE.Vector3()), t: new THREE.Vector3()};
+    const front = i < 2, src = front ? 0 : 2, x = front ? HX : -HX, mirror = i % 2 ? -1 : 1;
+    const side = new THREE.Group(); side.scale.y = mirror; car.add(side);
+    const hub = part('knuckle' + src, side), spin = part('rot' + src, hub);
+    const strut = part('strut' + src, side), coil = part('coil' + src, strut), shaft = part('shaft' + src, strut);
+    coil.position.z = 0.207;
+    const links = [[x - 0.254, 0.356, 0.177, 0, 0.681, -0.106], [x + 0.244, 0.356, 0.177, 0, 0.681, -0.106], [x, 0.198, 0.311, 0, 0.701, 0], [x - 0.104, 0.318, 0.283, -0.079, 0.681, -0.033]]
+      .map(([bx, by, bz, ox, oy, oz], k) => { const l = part(`link${src}_${k}`, side); l.position.set(bx, by, bz); return {l, o: new THREE.Vector3(ox, oy - HY, oz)}; });
+    const far = new THREE.Group(); far.scale.y = mirror; ghost.add(far);
+    return {x, hub, spin, strut, coil, shaft, links, tyre: shade('rot' + src, far, 'Cutaway | tyre', ghostTyre), top: new THREE.Vector3(front ? 1.18 : -1.12, front ? 0.501 : 0.432, 0.825)};
   });
+  const pv = new THREE.Vector3(), av = new THREE.Vector3();
+  function seat(c, q) {                                                // one corner with its spring pressed in by q
+    pv.set(c.x, HY, R_TYRE + q); c.hub.position.copy(pv);
+    c.strut.position.copy(pv).add(FOOT);
+    const len = av.copy(c.top).sub(c.strut.position).length();
+    c.strut.quaternion.setFromUnitVectors(UPZ, av.multiplyScalar(1 / len));
+    c.shaft.position.z = len; c.coil.scale.z = (len - 0.255) / 0.352;
+    for (const {l, o} of c.links) { const d = av.copy(pv).add(o).sub(l.position).length(); l.quaternion.setFromUnitVectors(UPZ, av.multiplyScalar(1 / d)); l.scale.z = d; }
+  }
   // the road: a ribbon that follows the heights under the car, with a line across every five metres
   const X0 = -12, NX = 401, DX = 0.1, NZ = 13, Z0 = -3, DZ = 0.5, EVERY = 5, NL = 9;
   const plane = new THREE.BufferGeometry(), pos = new Float32Array(NX * NZ * 3), nor = new Float32Array(NX * NZ * 3), idx = [];
   for (let i = 0; i < NX - 1; i++) for (let j = 0; j < NZ - 1; j++) { const a = i * NZ + j; idx.push(a, a + 1, a + NZ, a + 1, a + NZ + 1, a + NZ); }
   plane.setIndex(idx); plane.setAttribute('position', new THREE.BufferAttribute(pos, 3)); plane.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  const ground = new THREE.Mesh(plane, new THREE.MeshStandardMaterial({color: '#26343d', roughness: 0.42, metalness: 0})); ground.receiveShadow = true; ground.frustumCulled = false; scene.add(ground);
+  const ground = new THREE.Mesh(plane, new THREE.MeshStandardMaterial({color: '#26343d', roughness: 0.42, metalness: 0, envMapIntensity: 0.22})); ground.receiveShadow = true; ground.frustumCulled = false; scene.add(ground);
   const lat = new Float32Array((NL * (NZ - 1) + 5 * (NX - 1)) * 6), lattice = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: '#7fb4bb', transparent: true, opacity: 0.3}));
   lattice.geometry.setAttribute('position', new THREE.BufferAttribute(lat, 3)); lattice.frustumCulled = false; scene.add(lattice);
   const hgt = new Float32Array(NX * NZ);
@@ -314,8 +351,9 @@ async function makeView() {
   };
 
   // the eye: bearing, height angle, distance, and the point looked at
-  const views = {front: [-38, 15, 5.9, 0.1, 0.55, 0], side: [-90, 5, 6.7, 0, 0.56, 0], wheel: [-152, 4, 3.7, -0.95, 0.42, 0.45]};
-  const eye = {a: views[state.view].slice(), from: null, to: null, at: 0};
+  const views = {front: [38, 13, 5.9, 0.05, 0.6, 0], side: [90, 5, 6.2, 0, 0.6, 0], wheel: [52, 10, 2.6, 1.28, 0.42, -0.62], driver: [28, 12, 3, -0.05, 0.98, -0.3]};
+  const asked = (query.get('eye') || '').split(',').map(Number);
+  const eye = {a: asked.length === 6 && asked.every(isFinite) ? asked : views[state.view].slice(), from: null, to: null, at: 0};
   let drag = null, spinAngle = 0, lookY = 0;
   canvas.addEventListener('pointerdown', e => { if (!e.isPrimary || e.button) return; drag = {x: e.clientX, y: e.clientY, id: e.pointerId, moved: false}; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
@@ -328,34 +366,41 @@ async function makeView() {
   });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { drag = null; });
 
+  let sharp = 2;
   function fit() {
     const w = stageEl.clientWidth, h = stageEl.clientHeight; if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true;
   }
   new ResizeObserver(fit).observe(stageEl); fit();
+  // A machine that cannot keep 25 pictures a second gives up the shadows and the extra pixels, once.
+  const pace = {seen: 0, n: 0, sum: 0, done: query.get('fine') === '1'};
+  function ease(now) {
+    const gap = now - pace.seen; pace.seen = now;
+    if (pace.done || !state.playing || gap > 1500) return;             // a longer gap is a pause, not a slow picture
+    pace.sum += gap;
+    if (++pace.n < 30) return;
+    pace.done = true;
+    if (pace.sum / pace.n > 40) { sun.castShadow = false; sharp = 1; fit(); }
+  }
 
-  const place = (group, P, ref) => { group.position.set(0, P.z - ref, 0); group.rotation.set(P.roll, 0, -P.pitch); };
-  const riders = (head, arm, P, mag) => {
-    head.position.set(helmetRest.x + P.hx * mag, helmetRest.y + P.hz * mag, helmetRest.z - P.hy * mag);
-    arm.rotation.set(P.m0 * mag, P.m2 * mag, -P.m1 * mag);
+  const place = (group, P, ref) => { group.position.z = P.z - ref; group.rotation.set(P.roll, P.pitch, 0); };
+  const riders = (h, arm, P, mag) => {
+    h.rotation.set(clamp(-P.hy * mag / NECK, -0.45, 0.45), clamp(P.hx * mag / NECK, -0.45, 0.45), 0);
+    h.position.z = neck.z + clamp(P.hz * mag, -0.05, 0.05);
+    arm.rotation.set(P.m0 * mag, P.m1 * mag, P.m2 * mag);
   };
   function draw(P, K, dt, now) {
     const stage = state.road === 'stage', mag = state.shake;
     const ref = stage ? stageRef[clamp(Math.round(P.t * RATE), 0, film.n - 1)] : 0;
     lookY += ((stage ? 0 : P.z) - lookY) * Math.min(1, dt ? dt * 2.5 : 1);
-    place(car, P, ref); car.updateMatrixWorld(true);
-    riders(helmet, mount, P, mag);
+    place(car, P, ref); riders(head, mount, P, mag);
     ghost.visible = !!K;
-    if (K) { place(ghost, K, ref); riders(ghostHelmet, ghostMount, K, mag); }
-    spinAngle -= P.v * dt / R_TYRE;
+    if (K) { place(ghost, K, ref); riders(ghostHead, ghostMount, K, mag); }
+    spinAngle += Math.min(P.v / R_TYRE, 11 / state.rate) * dt;        // no faster than the eye can count the spokes
     for (let i = 0; i < 4; i++) {
-      const c = corners[i], hub = P['u' + i] - ref + R_TYRE - 0.012;
-      c.g.position.y = hub; c.spin.rotation.z = spinAngle;
-      c.shade.visible = !!K; if (K) c.shade.position.y = K['u' + i] - ref + R_TYRE - 0.012;
-      c.lo.set(c.x, hub - 0.13, -c.s * (TR / 2 - 0.11)); c.hi.set(c.x, hub + 0.13, -c.s * (TR / 2 - 0.13));
-      for (let k = 0; k < 4; k++) { c.w[k].copy(c.in[k]); car.localToWorld(c.w[k]); link(c.arms[k], c.w[k], k < 2 ? c.lo : c.hi); }
-      c.foot.copy(c.w[0]).add(c.w[1]).multiplyScalar(0.5).lerp(c.lo, 0.72); c.t.copy(c.top); car.localToWorld(c.t);
-      link(c.spring, c.t, c.foot); link(c.damper, c.t, c.foot);
+      const c = corners[i];
+      seat(c, P['q' + i]); c.spin.rotation.y = spinAngle;
+      if (K) c.tyre.position.set(c.x, HY, R_TYRE + K['q' + i]);
     }
     // the ground around the car
     const s = P.s;
@@ -386,8 +431,9 @@ async function makeView() {
     const [az, el, dist, tx, ty, tz] = eye.a, ca = az * Math.PI / 180, ce = el * Math.PI / 180;
     cam.position.set(tx + Math.cos(ca) * Math.cos(ce) * dist, ty + lookY + Math.sin(ce) * dist, tz - Math.sin(ca) * Math.cos(ce) * dist);
     cam.lookAt(tx, ty + lookY, tz);
-    sun.target.position.set(0, lookY, 0); sun.position.set(3.5, 8 + lookY, 4.5);
+    sun.target.position.set(0, lookY, 0); sun.position.set(2, 9 + lookY, -3.4);
     renderer.render(scene, cam);
+    ease(now);
   }
   const go = name => {
     const to = views[name].slice(); to[0] += Math.round((eye.a[0] - to[0]) / 360) * 360;
@@ -592,7 +638,11 @@ function begin() {
     root.classList.add('no-film');
     if (state.road === 'stage') root.querySelector('[data-road="tarmac"]').click();
   });
-  makeView().then(v => { view = v; dirty = true; root.classList.add('has-view'); }).catch(() => root.classList.add('no-view'));
+  makeView().then(v => { view = v; dirty = true; root.classList.add('has-view'); }).catch(e => {
+    console.warn('ride picture:', e);
+    if (e?.message === 'chassis') $('.lab-fail').textContent = 'The car’s model did not arrive or could not be unpacked in this browser. The traces below still run.';
+    root.classList.add('no-view');
+  });
 }
 new IntersectionObserver(([e]) => {
   state.visible = e.isIntersecting; dirty = true; last = performance.now();
