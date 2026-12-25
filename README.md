@@ -8,7 +8,9 @@ Below the first screen, a ride laboratory puts the film’s clay cutaway of the 
 
 A second chapter looks closer. One frame of the film is shown at its full 3840 × 2160 with the film’s own mesh pass under a divider, and the view flies to eight details: the driver’s hands, the wheel and its display, the switch panel, the forest, the visor, the wet road, standing water and the drops on the glass. Four clay cutaways of the same car play in the same stage.
 
-A third chapter puts rain on the windscreen. It steps the rules of the film’s water simulation live: every drop lands, sits, runs, merges and is wiped, and the ford’s muddy water crosses the glass as a sheet that flows, tears and dries to a film. It is drawn over a dry-weather frame of the film, beside the film’s own clay pass and frames of the same glass.
+Another chapter shows the weather. The film was rendered three times from the same drive, Rainy, Dry and Sunny; the chapter plays all 40 seconds of the three as upright bands of one picture, always on the same frame, with two dividers to move and four places to stop at.
+
+The last chapter puts rain on the windscreen. It steps the rules of the film’s water simulation live: every drop lands, sits, runs, merges and is wiped, and the ford’s muddy water crosses the glass as a sheet that flows, tears and dries to a film. It is drawn over a dry-weather frame of the film, beside the film’s own clay pass and frames of the same glass.
 
 ## Run locally
 
@@ -37,6 +39,7 @@ Open [the comparison](http://127.0.0.1:8000/). There is no build step. The site 
 - `rain.js` draws the rain panel with WebGL 2 and wires its controls. `pane.js` is a JavaScript port of the pane rules in `water/wet.py` of the rally source: drop sizes and fall speeds, what holds a bead and what moves it, merging, shed beads and trails, the blade, and the thrown sheet on its grid. Two things are not the film’s: the pane’s slope and glass area are fitted to the film’s 125,692 recorded landings (33° from level, 1.19 m²), and water standing more than 2.5 mm thick is removed, because the film’s flow law otherwise lets it pile up where air and gravity balance.
 - `media/lab/cab.jpg` is frame 1933 of the dry-weather film with the parked wiper painted out, `cab-glass.png` is the matte of its windscreen, and `glass.json` maps the pane’s chart onto the frame and holds the blade’s geometry. `media/lab/splash.mp4` stacks the clay pass over the finished frames of the ford.
 - The rain panel takes its state from the address too: `?rain=light|film|steady|heavy|burst`, `rkmh=0–125`, `wiper=off|film|fast`, `glass=cab|glass|close`, `alone=1`, `rrate=1|0.25|0.05`, `rplay=0`, and for stills `warm=seconds` of rain before the first picture and `wash=seconds` since the ford’s wave was thrown.
+- `sky.js` runs the weather chapter. `media/sky/weather.mp4` is the three films stacked in one stream, Rainy over Dry over Sunny, each 1280 × 720, all 960 frames at 24 fps; `weather-s.mp4` is the same at 768 × 432 a film for phones and small stages, and `weather.webp` is the still of frame 152 shown before the stream arrives. The page draws three bands of the present frame onto a canvas, so the weathers cannot drift apart. Gear and speed on its rail come from `media/data/telemetry.bin`, the record all three films were rendered from. The table and captions quote the rally source (`scene/look.py`, `render/rainy.py`, `render/dry.py`, `render/sunny.py`). For testing, `?sky=all|rainy|dry|sunny` or `cut=a,b` places the dividers, `place=bend|mist|ford|tunnel` or `frame=1–960` opens paused there, and `film=small|big` picks the stream.
 - Auto mode adapts to connection and playback conditions. To test a specific resolution, use `?quality=hd`, `?quality=1080p` or `?quality=4k`.
 
 ## Publishing

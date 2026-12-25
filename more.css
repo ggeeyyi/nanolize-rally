@@ -1,11 +1,11 @@
 /* Chapters under the first screen: the same paper, the same two columns, the same instruments. */
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-.jump{display:flex;gap:clamp(14px,1.7vw,30px);margin-left:auto;font-size:clamp(12.5px,1.68svh,15px);font-weight:500;letter-spacing:-.018em;white-space:nowrap}
+.jump{display:flex;gap:clamp(10px,calc(3.2vw - 30px),30px);margin-left:auto;font-size:clamp(12.5px,1.68svh,15px);font-weight:500;letter-spacing:-.018em;white-space:nowrap}
 .jump a{display:flex;align-items:center;gap:.3em;min-height:30px}
 .jump svg{width:1em;height:1em;transform:rotate(90deg);transition:transform .15s}
 .jump a:hover{color:#558500}
 .jump a:hover svg{transform:rotate(90deg) translate(1px,-1px)}
-@media(orientation:portrait),(max-width:1100px),(max-height:570px){.jump{display:none}}
+@media(orientation:portrait),(max-width:1160px),(max-height:570px){.jump{display:none}}
 .more{width:min(92vw,calc(var(--side) + var(--air) + var(--room)));margin:0 auto;padding-bottom:clamp(30px,6svh,80px)}
 .chapter{
   position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--side);column-gap:var(--air);align-items:start;
@@ -143,6 +143,29 @@
 @media(hover:hover){.clay-tile:hover img{transform:scale(1.025)}}
 @media(prefers-reduced-motion:reduce){.look-frame img,.look .lab-rail :is(.car-travel,.distance){transition:none!important}}
 
+/* Three weathers: one frame in three upright bands, two dividers. */
+.sky-stage{cursor:ew-resize;--a:33.333%;--b:66.667%}
+.sky .sky-view{cursor:ew-resize}
+.sky-film{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.sky-stage .label{z-index:1}
+.sky-label.rainy{clip-path:inset(0 calc(100% - var(--a)) 0 0)}
+.sky-label.dry{left:var(--a);clip-path:inset(0 calc(100% - var(--b) + var(--a)) 0 0)}
+.sky-label.sunny{clip-path:inset(0 0 0 var(--b));text-align:right}
+.sky-stage .grip.a{--split:var(--a)}
+.sky-stage .grip.b{--split:var(--b)}
+.sky.no-film :is(.controls,.rate){display:none}
+.sky.no-film .lab-rail .seek{pointer-events:none}
+.sky:not(.has-ride) .lab-rail :is(.gear,.speed){display:none}
+.sky .lab-rail .records{width:auto;min-width:6.3em}
+.sky .lab-rail .records b{width:3ch;margin-right:.15em}
+.sky-card .hint{color:var(--body);min-height:5.8em}
+.sky-facts table{width:100%;margin-top:clamp(4px,.8svh,8px);border-collapse:collapse;table-layout:fixed;font-size:clamp(11.5px,1.6cqw,14.5px);line-height:1.3;letter-spacing:-.01em;color:var(--body)}
+.sky-facts :is(th,td){padding:.55em .9em .55em 0;text-align:left;vertical-align:top;font-weight:400;border-bottom:1px solid var(--rule)}
+.sky-facts thead td{width:17%}
+.sky-facts thead th{font-weight:600;color:var(--ink)}
+.sky-facts tbody th{font-weight:500;color:var(--muted)}
+.sky-facts tr>:last-child{padding-right:0}
+
 @media(orientation:landscape) and (min-height:571px){
   .lede{width:min(100%,49svh);justify-self:end}
 }
@@ -160,7 +183,7 @@
 }
 @media(orientation:portrait) and (max-width:635px){
   .more{width:min(100%,max(380px,var(--room)))}
-  .words,.knobs,.scope,.clay{padding-inline:var(--inset)}
+  .words,.knobs,.scope,.clay,.sky-facts{padding-inline:var(--inset)}
 }
 @container (max-width:620px){
   .wet .lab-rail .mud{display:none}
@@ -171,6 +194,9 @@
   .clay .duration{font-size:10px}
 }
 @container (max-width:450px){
+  .sky-lead{display:none}
+  .sky-name{display:inline-block}
+  .sky-name::first-letter{text-transform:uppercase}
   .wet .lab-rail .landing{display:none}
   .lab-rail .records{width:9.9em}
   .scope-key .frames{display:none}

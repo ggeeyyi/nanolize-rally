@@ -16,11 +16,12 @@
   <link rel="preload" href="media/02-mesh.webp" as="image">
   <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=left1">
-  <link rel="stylesheet" href="more.css?v=3">
+  <link rel="stylesheet" href="more.css?v=4">
   <script defer src="instruments.js"></script>
   <script defer src="rally.js?v=grid1"></script>
   <script type="module" src="lab.js?v=2"></script>
   <script type="module" src="look.js?v=1"></script>
+  <script type="module" src="sky.js?v=1"></script>
   <script type="module" src="rain.js?v=1"></script>
 </head>
 <body>
@@ -65,6 +66,7 @@
       <nav class="jump" aria-label="Further down this page">
         <a href="#physics">480 Hz ride<svg aria-hidden="true"><use href="#link"/></svg></a>
         <a href="#details">Look closer<svg aria-hidden="true"><use href="#link"/></svg></a>
+        <a href="#weather">Three weathers<svg aria-hidden="true"><use href="#link"/></svg></a>
         <a href="#rain">Rain on the glass<svg aria-hidden="true"><use href="#link"/></svg></a>
       </nav>
     </header>
@@ -366,6 +368,86 @@
           <div class="knob look-card">
             <h3 id="look-title">The whole frame <span>frame 306</span></h3>
             <p class="hint" id="look-text" aria-live="polite">One frame of the Rainy film at its full 3840 × 2160. Left of the divider is the film’s own mesh pass: the same frame through the same camera, with a transparent windscreen, the road drawn as a metric lattice and the cab in blue.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="chapter lab sky is-stage" id="weather" aria-labelledby="weather-title">
+      <div class="bench">
+        <figure class="rig">
+          <figcaption>
+            <h2><span class="sky-lead">The same frame,</span> <strong class="sky-name">three weathers</strong></h2>
+            <div class="chips" role="group" aria-label="Weather on the stage">
+              <button type="button" data-sky="all">All three</button>
+              <button type="button" data-sky="rainy">Rainy</button>
+              <button type="button" data-sky="dry">Dry</button>
+              <button type="button" data-sky="sunny">Sunny</button>
+            </div>
+          </figcaption>
+          <div class="stage lab-stage sky-stage">
+            <canvas class="lab-view sky-view" width="1280" height="720" role="img" aria-label="The view from behind the driver, cut into three upright bands of the same frame: the Rainy film with drops on the windscreen and a wet road, the Dry film under an even overcast, and the Sunny film with a blue sky and tree shadows on the road."></canvas>
+            <video class="sky-film" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+            <span class="label sky-label rainy">Rainy</span>
+            <span class="label sky-label dry">Dry</span>
+            <span class="label sky-label sunny">Sunny</span>
+            <input class="divider" data-edge="a" type="range" min="0" max="100" step="any" value="33.3" aria-label="Divider between Rainy and Dry">
+            <div class="grip a" aria-hidden="true"><div class="handle"><svg viewBox="0 0 30 16"><use href="#arrows"/></svg></div></div>
+            <input class="divider" data-edge="b" type="range" min="0" max="100" step="any" value="66.7" aria-label="Divider between Dry and Sunny">
+            <div class="grip b" aria-hidden="true"><div class="handle"><svg viewBox="0 0 30 16"><use href="#arrows"/></svg></div></div>
+            <p class="lab-notes"><span class="sky-note" hidden>The films cannot be played in this browser. This is frame 152.</span></p>
+            <p class="lab-wait">Fetching the three films</p>
+            <p class="lab-fail">The three films did not arrive.</p>
+            <div class="controls"><button class="play sky-play" type="button" aria-label="Play"></button></div>
+          </div>
+          <div class="instruments lab-rail">
+            <div class="stats" aria-hidden="true">
+              <span class="gear"><b id="sky-gear">4</b></span>
+              <span class="speed"><b id="sky-kmh">0</b> km/h</span>
+              <span class="rpm records"><b id="sky-n">152</b> of 960</span>
+            </div>
+            <div class="track">
+              <div class="asphalt"><span class="distance"></span></div>
+              <div class="car-travel" aria-hidden="true"><svg class="racer" viewBox="0 0 68 32"><use href="#racer"/></svg></div>
+              <svg class="finish" aria-hidden="true" viewBox="0 0 22 25"><use href="#flag"/></svg>
+              <input id="sky-seek" class="seek" type="range" min="1" max="960" step="1" value="152" aria-label="Frame of the film">
+            </div>
+            <output class="clock" aria-live="off"><span id="sky-seconds">06.29</span> <small>s</small></output>
+            <button id="sky-rate" class="rate" type="button" title="Slow the film down">1.00×</button>
+          </div>
+        </figure>
+        <figure class="reel sky-facts">
+          <div class="knob"><h3>What each build changes <span>from the film’s source</span></h3></div>
+          <table>
+            <thead><tr><td></td><th scope="col">Rainy</th><th scope="col">Dry</th><th scope="col">Sunny</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Scene</th><td>built for rain</td><td>built for dry</td><td>the Dry scene</td></tr>
+              <tr><th scope="row">Sky</th><td>overcast, level 0.84</td><td>overcast, level 1.55</td><td>blue, a sun 65° up</td></tr>
+              <tr><th scope="row">Air</th><td>mist, 94 layers in 385 m</td><td>haze, 0.0010 a metre</td><td>haze hidden</td></tr>
+              <tr><th scope="row">Road</th><td>a film of water, puddles</td><td>dry</td><td>dry</td></tr>
+              <tr><th scope="row">Glass</th><td>drops, wiper sweeping</td><td>no water, wiper parked</td><td>no water, wiper parked</td></tr>
+              <tr><th scope="row">Tyres raise</th><td>spray and mud</td><td>dust</td><td>dust</td></tr>
+            </tbody>
+          </table>
+        </figure>
+      </div>
+      <div class="lede">
+        <div class="words">
+          <h2 class="title" id="weather-title">One drive, three <em>weathers</em></h2>
+          <p>All three films are the same 40 seconds: one road, one camera, the same 19,201 records of the car. The scene is built for rain or for dry, and Sunny is the dry scene with a sun. Drag the two dividers, or give the stage to one weather.</p>
+        </div>
+        <div class="knobs">
+          <div class="knob">
+            <h3>Stop at <span>4 places</span></h3>
+            <div class="chips" role="group" aria-label="Places in the film">
+              <button type="button" data-place="bend">Wet bend</button>
+              <button type="button" data-place="mist">Mist</button>
+              <button type="button" data-place="ford">The ford</button>
+              <button type="button" data-place="tunnel">Spruce tunnel</button>
+            </div>
+          </div>
+          <div class="knob sky-card">
+            <h3 id="sky-title">Wet bend <span>frame 152</span></h3>
+            <p class="hint" id="sky-text" aria-live="polite">In the rain the road carries the trees upside down. Under the dry overcast the same asphalt is matt and evenly lit. In the sun the trees lay shadows across it.</p>
           </div>
         </div>
       </div>
