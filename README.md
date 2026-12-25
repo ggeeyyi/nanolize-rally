@@ -4,6 +4,8 @@
 
 We used GPT-6.3 Astra with the nano-code2video harness to recreate OpenAI’s [GPT-Ada rally demo](https://openai.com/index/voyager/#animation-and-game-development) in Blender. This site compares a 13-second section of the two drives. Drag a divider to inspect the mesh and the finished render at the same instant. The players start with playback and dividers linked. Use the two switches to control them independently.
 
+Below the first screen, a ride laboratory puts the car’s frame on a road. It replays the film’s own 480 Hz vehicle record, or runs the same ride model live in the browser on a test road, and traces each bump from the tyre to the suspension, the seat, the driver’s helmet and the camera mount.
+
 ## Run locally
 
 Clone the repository and serve its root with any static HTTP server. For example, with Python 3 installed, run the following commands.
@@ -21,6 +23,11 @@ Open [the comparison](http://127.0.0.1:8000/). There is no build step. The site 
 - `index.html` and `style.css` define the responsive layout, introduction, controls and film gallery.
 - `rally.js` synchronizes playback, seeking, mesh reveals, fullscreen controls and quality switching. `instruments.js` supplies the time-based readouts below the players.
 - `media/` contains the comparison clips, posters, film stills, logos, local fonts and font licenses. Each clip spans 312 frames at 24 fps. At 720p the mesh and render are stacked in one stream per player. At 1080p and 4K the two views use separate streams. The 4K GPT-Ada view is upscaled from a 1080p source.
+- `more.css` styles the chapters below the first screen with the same tokens as `style.css`.
+- `lab.js` draws the ride laboratory: the 3D frame, the five traces and their controls. `ride.js` is a JavaScript port of the vertical part of `scene/simulate.py` in the rally source (same constants, same fourteen substeps per 480 Hz record), with the driver’s helmet and the camera’s soft mount. `roads.js` builds the test roads on the film’s 5 cm grid. On load the page feeds the port the recorded road and prints how closely it follows the film’s suspension records.
+- `media/data/telemetry.bin` holds 44 channels of the film’s 480 Hz record (19,201 rows, 16 bits each) behind a JSON header. `media/data/stage.json` holds the run’s statistics and events.
+- `media/vendor/three.module.min.js` is three.js r170 under the MIT license in `three-LICENSE.txt`.
+- The laboratory takes its state from the address for testing: `?road=stage|tarmac|gravel|washboard|potholes|brow`, `kmh=40–125`, `keys=24|60|120|480`, `view=front|side|wheel`, `rate=1|0.25|0.05`, `shake=8`, `t=seconds`, `play=0`.
 - Auto mode adapts to connection and playback conditions. To test a specific resolution, use `?quality=hd`, `?quality=1080p` or `?quality=4k`.
 
 ## Publishing
