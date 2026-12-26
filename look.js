@@ -28,7 +28,7 @@ const DETAILS = {
   water: { frame: 152, at: [930, 295, 800], split: 30, mark: 'Water', name: 'standing water', title: 'Standing water',
     text: 'Six seconds into the film the road holds a film of standing water. Its roughness runs from 0.05 to 0.12 from place to place, smooth enough to carry the sky and the trunks upside down. On the mesh side the same road is a flat metric lattice: the picture in it is all light.' },
   drops: { frame: 306, at: [1400, 50, 520], split: 24, spot: [1580, 170], mark: 'Drops', name: 'drops on the glass', title: 'Drops on the glass',
-    text: 'Each bead is geometry on the pane, placed by the water model of the next chapter, and light is followed through it: six transmission bounces allow for pane in, drop, pane out and a side glass. The mesh pass keeps the windscreen transparent, so the drops are only on the right of the divider.' },
+    text: 'Each bead is geometry on the pane, placed by the water model of the rain chapter, and light is followed through it: six transmission bounces allow for pane in, drop, pane out and a side glass. The mesh pass keeps the windscreen transparent, so the drops are only on the right of the divider.' },
 };
 const WHOLE = 'One frame of the Rainy film at its full 3840 × 2160. Left of the divider is the film’s own mesh pass: the same frame through the same camera, with a transparent windscreen, the road drawn as a metric lattice and the cab in blue.';
 const CLAY = {

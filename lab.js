@@ -2,6 +2,7 @@
 // live on a test road. One picture of the frame, one scope that follows a bump from the road to the lens.
 import {Ride, CAR, G, RATE, SUB, telemetry} from './ride.js';
 import {ROADS, RIPPLE, DS, table, height, meanAlong} from './roads.js?v=2';
+import {tr, onLang} from './i18n.js?v=1';
 
 const root = document.getElementById('physics');
 const $ = s => root.querySelector(s);
@@ -514,7 +515,7 @@ function drawScope(tEnd) {
     if (m.t < tStart || m.t > tEnd) continue;
     const x = Math.round(X(m.t)) + 0.5, right = x > x1 - 90;
     c.strokeStyle = MUTED; c.lineWidth = 1; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(x, head - 4); c.lineTo(x, H - foot); c.stroke(); c.setLineDash([]);
-    text(m.text, x + (right ? -5 : 5), 11, label, MUTED, right ? 'right' : 'left', true);
+    text(tr(m.text), x + (right ? -5 : 5), 11, label, MUTED, right ? 'right' : 'left', true);
   }
   for (let r = 0; r < rows; r++) {
     const R = ROWS[r], top = head + r * rh, mid = top + rh * 0.65, amp = rh * 0.27, a = rec[R.key];
@@ -532,8 +533,10 @@ function drawScope(tEnd) {
       if (hover !== null) { c.fillStyle = LINE; c.strokeStyle = PAPER; c.lineWidth = 2; c.beginPath(); c.arc(X(hover), Y(HOVER[R.key]), 4.5, 0, 6.2832); c.fill(); c.stroke(); }
       c.restore();
     }
-    text(R.name, x0, top + (small ? 14 : 16), label, INK, 'left', true);
-    text('±' + trim(R.half, R.step) + ' ' + R.unit, x0 + c.measureText(R.name).width + 9, top + (small ? 14 : 16), tiny, MUTED, 'left', true);
+    const name = tr(R.name);
+    text(name, x0, top + (small ? 14 : 16), label, INK, 'left', true);
+    c.font = label;
+    text('±' + trim(R.half, R.step) + ' ' + R.unit, x0 + c.measureText(name).width + 9, top + (small ? 14 : 16), tiny, MUTED, 'left', true);
     const v = (hover !== null ? HOVER[R.key] : rec.n ? a[(rec.n - 1) % CAP] : 0) * R.k, shown = Math.abs(v).toFixed(R.digits);
     text((v < 0 && +shown ? '−' : '') + shown, W - (small ? 17 : 24), mid + 5, `650 ${small ? 13 : 15}px ${MONO}`, INK, 'right');
     text(R.unit, W - (small ? 14 : 20), mid + 5, tiny, MUTED);
@@ -570,8 +573,9 @@ function drawMini(tEnd) {
   const text = (s, x, font, color, align = 'left', y = 11) => {
     c.font = font; c.textAlign = align; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = PAPER; c.strokeText(s, x, y); c.fillStyle = color; c.fillText(s, x, y);
   };
-  text(R.name, x0, label, INK);
-  text('±' + trim(R.half, R.step) + ' ' + R.unit, x0 + c.measureText(R.name).width + 8, tiny, MUTED);
+  const name = tr(R.name);
+  text(name, x0, label, INK);
+  text('±' + trim(R.half, R.step) + ' ' + R.unit, x0 + c.measureText(name).width + 8, tiny, MUTED);
   const v = (rec.n ? a[(rec.n - 1) % CAP] : 0) * R.k, shown = Math.abs(v).toFixed(R.digits);
   text((v < 0 && +shown ? '−' : '') + shown, W - 17, `650 13px ${MONO}`, INK, 'right', mid + 5);
   text(R.unit, W - 14, tiny, MUTED, 'left', mid + 5);
@@ -632,6 +636,7 @@ function setPlaying(on) {
 el.play.addEventListener('click', () => setPlaying(!state.playing));
 el.seek.addEventListener('input', () => { if (state.road !== 'stage' || !film) return; state.t = el.seek.valueAsNumber / 24; calm(); startRoad(); dirty = true; });
 setPlaying(state.playing); describe();
+onLang(() => { dirty = true; });              // the scope's names are drawn, not written
 
 let last = 0;
 const shown = {};

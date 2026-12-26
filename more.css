@@ -311,3 +311,49 @@ html.is-zoomed{overflow:hidden}
 @container (max-width:356px){
   .rig figcaption .chips button{padding:.42em .6em}
 }
+
+/* The page's two languages, beside the playback controls. The one shown wears the page's green chip. */
+.lang{display:flex;align-items:center;flex:none;margin-left:calc(-1 * clamp(2px,.5vw,10px))}
+.lang:before{content:"";height:1.22em;width:1px;margin-right:clamp(8px,1.1vw,20px);background:var(--rule)}
+.lang button{position:relative;isolation:isolate;min-height:28px;padding:.2em .72em;color:var(--body);white-space:nowrap;transition:color .15s}
+.lang button:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--key);clip-path:polygon(.5em 0,100% 0,calc(100% - .5em) 100%,0 100%);opacity:0;transition:opacity .15s}
+.lang button:hover{color:#558500}
+.lang button[aria-pressed=true]{color:#050606}
+.lang button[aria-pressed=true]:before{opacity:1}
+.lang button:focus-visible{outline-offset:1px}
+@media(orientation:portrait) and (max-width:635px){
+  /* a phone's bar is full: the switch hangs under its rule at the right, level with the title, which leaves it room */
+  .lang{position:absolute;right:0;top:calc(100% + clamp(10px,1.8svh,20px) + 1px);z-index:3;margin:0;font-size:11.5px}
+  .lang:before{display:none}
+  .lang button{min-height:26px;padding:.2em .62em}
+  h1{font-size:min(12.35cqi,5.05svh,52px,14.4cqi - 13px)}
+}
+@media(orientation:portrait) and (max-width:635px) and (max-height:750px){
+  .lang{top:calc(100% + 8px)}
+  h1{font-size:min(11.85cqi,4.75svh,14.4cqi - 13px)}
+}
+@media(orientation:landscape) and (max-width:900px) and (max-height:570px),(orientation:landscape) and (max-width:760px){
+  /* a phone on its side: no rule before the switch, and less air between the controls, so the bar ends on its hairline */
+  .toolbar,.switches{gap:10px}
+  .quality:before{margin-right:8px}
+  .lang{margin-left:0}
+  .lang:before{display:none}
+  .lang button{padding:.2em .5em}
+}
+@media(orientation:landscape) and (max-width:640px){
+  .toolbar,.switches{gap:8px}
+  .quality:before{margin-right:6px}
+  .lang{font-size:11.5px}
+  .lang button{padding:.2em .42em}
+}
+
+/* Simplified Chinese: Latin and figures keep the page's faces and the system's Chinese faces stand behind them.
+   Han is not slanted, and is set a little looser than Latin. */
+html[lang="zh-CN"]{
+  --sans:"OpenAI Sans","DM Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",monospace;
+}
+html[lang="zh-CN"] :is(h1,.title){font-family:"Source Serif 4","Songti SC","Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;letter-spacing:-.01em}
+html[lang="zh-CN"] :is(h1,.title) em{font-style:normal}
+html[lang="zh-CN"] :is(.intro p,.words p){line-height:1.6;letter-spacing:0}
+html[lang="zh-CN"] .hint{line-height:1.55;letter-spacing:0}
