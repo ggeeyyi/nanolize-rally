@@ -16,14 +16,15 @@
   <link rel="preload" href="media/02-mesh.webp" as="image">
   <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=left1">
-  <link rel="stylesheet" href="more.css?v=5">
+  <link rel="stylesheet" href="more.css?v=7">
   <script defer src="instruments.js"></script>
   <script defer src="rally.js?v=grid1"></script>
-  <script type="module" src="lab.js?v=2"></script>
-  <script type="module" src="look.js?v=1"></script>
-  <script type="module" src="pair.js?v=1"></script>
-  <script type="module" src="sky.js?v=1"></script>
-  <script type="module" src="rain.js?v=1"></script>
+  <script type="module" src="stage.js?v=1"></script>
+  <script type="module" src="look.js?v=2"></script>
+  <script type="module" src="pair.js?v=2"></script>
+  <script type="module" src="sky.js?v=2"></script>
+  <script type="module" src="lab.js?v=4"></script>
+  <script type="module" src="rain.js?v=3"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -45,7 +46,7 @@
     <symbol id="flag" viewBox="0 0 22 25"><path d="M1 24V2h19v12H2" stroke="#111" stroke-width="1.6" fill="#fff"/><path d="M1 2h5v4H1zm5 4h5v4H6zm5-4h5v4h-5zm5 4h4v4h-4zM1 10h5v4H1zm10 0h5v4h-5z" fill="#111"/></symbol>
     <symbol id="arrows" viewBox="0 0 30 16"><path d="M2 8h10M6.5 3.5 2 8l4.5 4.5M28 8H18m5.5-4.5L28 8l-4.5 4.5"/></symbol>
   </svg>
-  <main class="shell">
+  <main class="shell" id="top">
     <header class="mast">
       <div class="brand"><img src="media/nanolize.png" width="32" height="32" alt="">nanolize</div>
       <div class="toolbar" role="group" aria-label="Comparison controls">
@@ -64,12 +65,6 @@
           <span class="sr-only" role="status" id="quality-status"></span>
         </div>
       </div>
-      <nav class="jump" aria-label="Further down this page">
-        <a href="#physics">480 Hz ride<svg aria-hidden="true"><use href="#link"/></svg></a>
-        <a href="#details">Look closer<svg aria-hidden="true"><use href="#link"/></svg></a>
-        <a href="#weather">Three weathers<svg aria-hidden="true"><use href="#link"/></svg></a>
-        <a href="#rain">Rain on the glass<svg aria-hidden="true"><use href="#link"/></svg></a>
-      </nav>
     </header>
     <section class="intro">
       <h1>A rally in the <em>rain</em></h1>
@@ -138,143 +133,41 @@
         <button id="rate" type="button">1.00×</button>
       </div>
     </section>
-    <section class="gallery" aria-labelledby="more-films">
-      <h2 id="more-films">More films <span>Watch on X</span></h2>
+    <nav class="gallery tour" aria-labelledby="tour-title">
+      <h2 id="tour-title">On this page <span>Jump to</span></h2>
       <div class="film-grid">
-        <a class="film-link" href="https://x.com/yukangchen_/status/2135771460216168536" target="_blank" rel="noopener noreferrer" aria-label="Watch Apollo 11 on X (opens in a new tab)">
-          <span class="still">
-            <img src="media/films/apollo.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
-            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>3:52</span>
-          </span>
-          <span class="film-title">Apollo 11<svg aria-hidden="true"><use href="#link"/></svg></span>
+        <a class="film-link" href="#details">
+          <span class="still"><img src="media/tour/details.webp" width="640" height="360" alt="" decoding="async" loading="lazy"></span>
+          <span class="film-title">Look closer<svg aria-hidden="true"><use href="#link"/></svg></span>
         </a>
-        <a class="film-link" href="https://x.com/yukangchen_/status/2135405053049725358" target="_blank" rel="noopener noreferrer" aria-label="Watch The Watchmaker on X (opens in a new tab)">
-          <span class="still">
-            <img src="media/films/watchmaker.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
-            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:15</span>
-          </span>
-          <span class="film-title">The Watchmaker<svg aria-hidden="true"><use href="#link"/></svg></span>
+        <a class="film-link" href="#beside">
+          <span class="still"><img src="media/tour/beside.webp" width="640" height="360" alt="" decoding="async" loading="lazy"></span>
+          <span class="film-title">Beside GPT-Ada<svg aria-hidden="true"><use href="#link"/></svg></span>
         </a>
-        <a class="film-link" href="https://x.com/yukangchen_/status/2135234778836381697" target="_blank" rel="noopener noreferrer" aria-label="Watch The Last Bowl on X (opens in a new tab)">
-          <span class="still">
-            <img src="media/films/bowl.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
-            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:30</span>
-          </span>
-          <span class="film-title">The Last Bowl<svg aria-hidden="true"><use href="#link"/></svg></span>
+        <a class="film-link" href="#weather">
+          <span class="still"><img src="media/tour/weather.webp" width="640" height="360" alt="" decoding="async" loading="lazy"></span>
+          <span class="film-title">Three weathers<svg aria-hidden="true"><use href="#link"/></svg></span>
         </a>
-        <a class="film-link" href="https://x.com/yukangchen_/status/2135684721850163548" target="_blank" rel="noopener noreferrer" aria-label="Watch Space Elevator on X (opens in a new tab)">
-          <span class="still">
-            <img src="media/films/elevator.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
-            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:28</span>
-          </span>
-          <span class="film-title">Space Elevator<svg aria-hidden="true"><use href="#link"/></svg></span>
+        <a class="film-link" href="#physics">
+          <span class="still"><img src="media/tour/ride.webp" width="640" height="360" alt="" decoding="async" loading="lazy"></span>
+          <span class="film-title">480 Hz ride<svg aria-hidden="true"><use href="#link"/></svg></span>
         </a>
-        <a class="film-link" href="https://x.com/yukangchen_/status/2135557197644095621" target="_blank" rel="noopener noreferrer" aria-label="Watch Nano Interstellar on X (opens in a new tab)">
-          <span class="still">
-            <img src="media/films/interstellar.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
-            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:30</span>
-          </span>
-          <span class="film-title">Nano Interstellar<svg aria-hidden="true"><use href="#link"/></svg></span>
+        <a class="film-link" href="#rain">
+          <span class="still"><img src="media/tour/rain.webp" width="640" height="360" alt="" decoding="async" loading="lazy"></span>
+          <span class="film-title">Rain on the glass<svg aria-hidden="true"><use href="#link"/></svg></span>
         </a>
-        <a class="film-link" href="https://x.com/yukangchen_/status/2135055694537884013" target="_blank" rel="noopener noreferrer" aria-label="Watch Relay Station on X (opens in a new tab)">
-          <span class="still">
-            <img src="media/films/relay.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
-            <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:15</span>
-          </span>
-          <span class="film-title">Relay Station<svg aria-hidden="true"><use href="#link"/></svg></span>
+        <a class="film-link" href="#films">
+          <span class="still"><img src="media/tour/films.webp" width="640" height="360" alt="" decoding="async" loading="lazy"></span>
+          <span class="film-title">More films<svg aria-hidden="true"><use href="#link"/></svg></span>
         </a>
       </div>
-    </section>
+    </nav>
   </main>
   <div class="more">
-    <section class="chapter lab is-stage is-kept" id="physics" aria-labelledby="physics-title">
-      <div class="bench">
-        <figure class="rig">
-          <figcaption>
-            <h2>The chassis on <strong class="lab-road">the stage</strong></h2>
-            <div class="chips" role="group" aria-label="View">
-              <button type="button" data-view="front">Front</button>
-              <button type="button" data-view="side">Side</button>
-              <button type="button" data-view="wheel">Wheel</button>
-              <button type="button" data-view="driver">Driver</button>
-            </div>
-          </figcaption>
-          <div class="stage lab-stage">
-            <canvas class="lab-view" role="img" aria-label="The film’s clay cutaway of the car: roll cage, driver, wheels with their springs and links, and the camera on its mount, driving along a road. Drag to look around."></canvas>
-            <span class="label lab-source">Replay of the film’s record</span>
-            <p class="lab-notes"><span class="lab-ghost">Grey: 24 poses a second</span><span class="lab-mag" hidden>Helmet and camera motion drawn 8× larger</span></p>
-            <p class="lab-wait">Fetching the film’s 19,201 records and its chassis</p>
-            <p class="lab-fail">This picture needs WebGL, which this browser has switched off. The traces below still run.</p>
-            <div class="controls"><button class="play lab-play" type="button" aria-label="Pause"></button></div>
-          </div>
-          <div class="instruments lab-rail">
-            <div class="stats" aria-hidden="true">
-              <span class="gear"><b id="lab-gear">4</b></span>
-              <span class="speed"><b id="lab-kmh">0</b> km/h</span>
-              <span class="rpm records"><b id="lab-records">0</b> records</span>
-            </div>
-            <div class="track">
-              <div class="asphalt"><span class="distance"></span></div>
-              <div class="car-travel" aria-hidden="true"><svg class="racer" viewBox="0 0 68 32"><use href="#racer"/></svg></div>
-              <svg class="finish" aria-hidden="true" viewBox="0 0 22 25"><use href="#flag"/></svg>
-              <input id="lab-seek" class="seek" type="range" min="0" max="959" step="1" value="0" aria-label="Place in the film">
-            </div>
-            <output class="clock" aria-live="off"><span id="lab-seconds">00.00</span> <small>s</small></output>
-            <button id="lab-rate" class="rate" type="button" title="Slow the run down">1.00×</button>
-          </div>
-        </figure>
-        <figure class="scope">
-          <div class="scope-key">
-            <span class="key"><i></i>480 records a second</span>
-            <span class="key kept"><i></i><span><span id="kept-n">24</span> poses a second</span></span>
-            <span class="frames">one tick, one film frame</span>
-          </div>
-          <canvas class="scope-view" role="img" aria-label="Five traces over the last two seconds: the road under the front-left tyre, the front-left suspension, the seat, the driver’s helmet and the camera on its mount."></canvas>
-        </figure>
-      </div>
-      <div class="lede">
-        <div class="words">
-          <h2 class="title" id="physics-title">Every bump, <em>480</em> times a second</h2>
-          <p>Nothing in the film moves by hand. A model of the car is stepped 480 times a second, fourteen substeps to a record, and what the road does under a tyre travels on through the spring and damper, the body, the driver’s belts and neck, and the rubber mount under the camera. The same model runs here: replay the film’s own record, or drive it down a road of your choice. The car on the stage is the film’s clay cutaway, half a million triangles from its scene file, with every wheel, strut and link seated the way the film’s rig seats them.</p>
-        </div>
-        <div class="knobs">
-          <div class="knob">
-            <h3>Road <span id="road-note">40 s of film</span></h3>
-            <div class="chips" role="group" aria-label="Road">
-              <button type="button" data-road="stage">The stage</button>
-              <button type="button" data-road="tarmac">Wet tarmac</button>
-              <button type="button" data-road="gravel">Gravel</button>
-              <button type="button" data-road="washboard">Washboard</button>
-              <button type="button" data-road="potholes">Potholes</button>
-              <button type="button" data-road="brow">Brow</button>
-            </div>
-            <p class="hint" id="road-hint"></p>
-          </div>
-          <div class="knob">
-            <h3><label for="lab-speed">Speed</label> <span id="speed-note">as driven</span></h3>
-            <input id="lab-speed" class="slider" type="range" min="40" max="125" step="1" value="100" disabled>
-          </div>
-          <div class="knob">
-            <h3>Poses kept <span id="keys-note">24 a second</span></h3>
-            <div class="chips" role="group" aria-label="Poses kept a second">
-              <button type="button" data-keys="24">24</button>
-              <button type="button" data-keys="60">60</button>
-              <button type="button" data-keys="120">120</button>
-              <button type="button" data-keys="480">480</button>
-            </div>
-            <p class="hint" id="keys-hint"></p>
-          </div>
-          <div class="switches">
-            <label><input id="lab-shake" type="checkbox" role="switch" autocomplete="off">Draw helmet and camera 8× larger</label>
-          </div>
-          <p class="hint" id="frame-span"></p>
-          <p class="hint" id="port-check" hidden></p>
-        </div>
-      </div>
-    </section>
     <section class="chapter lab look" id="details" aria-labelledby="details-title">
+      <span class="anchor" id="beside"></span>
       <div class="bench">
-        <figure class="rig">
+        <figure class="rig look-rig">
           <figcaption>
             <h2><span class="look-lead">Frame 306,</span> <strong class="look-name">as filmed</strong></h2>
             <div class="chips" role="group" aria-label="View">
@@ -304,6 +197,7 @@
             <div class="controls">
               <button class="look-back" type="button" aria-label="Back to the whole frame" title="Back to the whole frame" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#shrink"/></svg></button>
               <button class="play look-play" type="button" aria-label="Play" hidden></button>
+              <button class="zoom" type="button" aria-label="Enlarge the picture" title="Enlarge the picture"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#expand"/></svg></button>
             </div>
           </div>
           <div class="instruments lab-rail">
@@ -318,6 +212,38 @@
               <input id="look-seek" class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Place in the clay clip" disabled>
             </div>
             <output class="clock" aria-live="off"><span id="look-seconds">12.71</span> <small>s</small></output>
+          </div>
+        </figure>
+        <figure class="rig duo">
+          <figcaption>
+            <h2><span class="pair-lead">12.71 s in,</span> <strong class="pair-name">the hands</strong></h2>
+            <div class="chips" role="group" aria-label="View">
+              <button type="button" data-pzoom="frame">Whole frame</button>
+              <button type="button" data-pzoom="close">Close up</button>
+            </div>
+          </figcaption>
+          <div class="stage lab-stage pair-stage" tabindex="-1">
+            <div class="pair-grid">
+              <div class="pair-cell"><img alt="GPT-Ada’s final render" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">GPT-Ada</span></div>
+              <div class="pair-cell"><img alt="The final render of nano-code2video" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">nano-code2video</span></div>
+              <div class="pair-cell"><img alt="GPT-Ada’s mesh pass" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">GPT-Ada, mesh</span></div>
+              <div class="pair-cell"><img alt="The mesh pass of nano-code2video" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">nano-code2video, mesh</span></div>
+            </div>
+            <p class="lab-wait">Fetching the two frames</p>
+            <p class="lab-fail">The pictures did not arrive.</p>
+            <div class="controls"><button class="zoom" type="button" aria-label="Enlarge the picture" title="Enlarge the picture"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#expand"/></svg></button></div>
+          </div>
+          <div class="instruments lab-rail">
+            <div class="stats" aria-hidden="true">
+              <span class="speed"><b id="pair-n">306</b> <span>of 960</span></span>
+              <span class="rpm records"><b>1080p</b> <span>both</span></span>
+            </div>
+            <div class="track">
+              <div class="asphalt"><span class="distance"></span></div>
+              <div class="car-travel" aria-hidden="true"><svg class="racer" viewBox="0 0 68 32"><use href="#racer"/></svg></div>
+              <svg class="finish" aria-hidden="true" viewBox="0 0 22 25"><use href="#flag"/></svg>
+            </div>
+            <output class="clock" aria-live="off"><span id="pair-seconds">12.71</span> <small>s</small></output>
           </div>
         </figure>
         <figure class="reel clay">
@@ -345,12 +271,17 @@
       <div class="lede">
         <div class="words">
           <h2 class="title" id="details-title">Look <em>closer</em></h2>
-          <p>A film goes by at 24 frames a second. This is one of them at its full 3840 × 2160, with the film’s own mesh pass under the divider, so you can tell what was built from what the light does. Pick a detail to fly in: the knit of a glove, a tripped breaker, the cab in the visor, the trees lying in the water on the road.</p>
+          <div class="chips modes" role="group" aria-label="What is on the stage">
+            <button type="button" data-mode="solo" aria-pressed="true">On its own</button>
+            <button type="button" data-mode="beside" aria-pressed="false">Beside GPT-Ada</button>
+          </div>
+          <p class="only-solo">A film goes by at 24 frames a second. This is one of them at its full 3840 × 2160, with the film’s own mesh pass under the divider, so you can tell what was built from what the light does. Pick a detail to fly in.</p>
+          <p class="only-beside">The Rainy film opens with a reconstruction of OpenAI’s Voyager rally demo. Here is one moment of both at the same elapsed time, each over its own mesh pass. Both are 1920 × 1080, the size of the GPT-Ada pictures; ours is scaled down from 3840 × 2160.</p>
         </div>
-        <div class="knobs">
+        <div class="knobs look-knobs">
           <div class="knob">
             <h3>Modelled <span>4 details</span></h3>
-            <div class="chips" role="group" aria-label="Modelled details">
+            <div class="chips" role="group" aria-label="Modelled details" data-dock>
               <button type="button" data-look="hands">Hands</button>
               <button type="button" data-look="wheel">Wheel and display</button>
               <button type="button" data-look="switches">Switch panel</button>
@@ -359,7 +290,7 @@
           </div>
           <div class="knob">
             <h3>Rendered <span>4 details</span></h3>
-            <div class="chips" role="group" aria-label="Rendered details">
+            <div class="chips" role="group" aria-label="Rendered details" data-dock>
               <button type="button" data-look="visor">Visor</button>
               <button type="button" data-look="road">Wet road</button>
               <button type="button" data-look="water">Standing water</button>
@@ -371,51 +302,10 @@
             <p class="hint" id="look-text" aria-live="polite">One frame of the Rainy film at its full 3840 × 2160. Left of the divider is the film’s own mesh pass: the same frame through the same camera, with a transparent windscreen, the road drawn as a metric lattice and the cab in blue.</p>
           </div>
         </div>
-      </div>
-    </section>
-    <section class="chapter lab pair" id="beside" aria-labelledby="beside-title">
-      <div class="bench">
-        <figure class="rig">
-          <figcaption>
-            <h2><span class="pair-lead">12.71 s in,</span> <strong class="pair-name">the hands</strong></h2>
-            <div class="chips" role="group" aria-label="View">
-              <button type="button" data-pzoom="frame">Whole frame</button>
-              <button type="button" data-pzoom="close">Close up</button>
-            </div>
-          </figcaption>
-          <div class="stage lab-stage pair-stage" tabindex="-1">
-            <div class="pair-grid">
-              <div class="pair-cell"><img alt="GPT-Ada’s final render" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">GPT-Ada</span></div>
-              <div class="pair-cell"><img alt="The final render of nano-code2video" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">nano-code2video</span></div>
-              <div class="pair-cell"><img alt="GPT-Ada’s mesh pass" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">GPT-Ada, mesh</span></div>
-              <div class="pair-cell"><img alt="The mesh pass of nano-code2video" width="1920" height="1080" decoding="async" draggable="false"><span class="label" aria-hidden="true">nano-code2video, mesh</span></div>
-            </div>
-            <p class="lab-wait">Fetching the two frames</p>
-            <p class="lab-fail">The pictures did not arrive.</p>
-          </div>
-          <div class="instruments lab-rail">
-            <div class="stats" aria-hidden="true">
-              <span class="speed"><b id="pair-n">306</b> <span>of 960</span></span>
-              <span class="rpm records"><b>1080p</b> <span>both</span></span>
-            </div>
-            <div class="track">
-              <div class="asphalt"><span class="distance"></span></div>
-              <div class="car-travel" aria-hidden="true"><svg class="racer" viewBox="0 0 68 32"><use href="#racer"/></svg></div>
-              <svg class="finish" aria-hidden="true" viewBox="0 0 22 25"><use href="#flag"/></svg>
-            </div>
-            <output class="clock" aria-live="off"><span id="pair-seconds">12.71</span> <small>s</small></output>
-          </div>
-        </figure>
-      </div>
-      <div class="lede">
-        <div class="words">
-          <h2 class="title" id="beside-title">Beside <em>GPT-Ada</em></h2>
-          <p>The Rainy film opens with a reconstruction of OpenAI’s Voyager rally demo. Here is one moment of both at the same elapsed time, each over its own mesh pass. Both are 1920 × 1080, the size of the GPT-Ada pictures; ours is scaled down from 3840 × 2160.</p>
-        </div>
-        <div class="knobs">
+        <div class="knobs duo-knobs">
           <div class="knob">
             <h3>The same part <span>5 pairs</span></h3>
-            <div class="chips" role="group" aria-label="Parts to compare">
+            <div class="chips" role="group" aria-label="Parts to compare" data-dock>
               <button type="button" data-pair="hands">Hands</button>
               <button type="button" data-pair="display">Display</button>
               <button type="button" data-pair="switches">Switch panel</button>
@@ -435,7 +325,7 @@
         <figure class="rig">
           <figcaption>
             <h2><span class="sky-lead">The same frame,</span> <strong class="sky-name">three weathers</strong></h2>
-            <div class="chips" role="group" aria-label="Weather on the stage">
+            <div class="chips" role="group" aria-label="Weather shown">
               <button type="button" data-sky="all">All three</button>
               <button type="button" data-sky="rainy">Rainy</button>
               <button type="button" data-sky="dry">Dry</button>
@@ -455,7 +345,7 @@
             <p class="lab-notes"><span class="sky-note" hidden>The films cannot be played in this browser. This is frame 152.</span></p>
             <p class="lab-wait">Fetching the three films</p>
             <p class="lab-fail">The three films did not arrive.</p>
-            <div class="controls"><button class="play sky-play" type="button" aria-label="Play"></button></div>
+            <div class="controls"><button class="play sky-play" type="button" aria-label="Play"></button><button class="zoom" type="button" aria-label="Enlarge the picture" title="Enlarge the picture"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#expand"/></svg></button></div>
           </div>
           <div class="instruments lab-rail">
             <div class="stats" aria-hidden="true">
@@ -473,6 +363,27 @@
             <button id="sky-rate" class="rate" type="button" title="Slow the film down">1.00×</button>
           </div>
         </figure>
+        <div class="knobs">
+          <div class="knob">
+            <h3>Stop at <span>4 places</span></h3>
+            <div class="chips" role="group" aria-label="Places in the film" data-dock>
+              <button type="button" data-place="bend">Wet bend</button>
+              <button type="button" data-place="mist">Mist</button>
+              <button type="button" data-place="ford">The ford</button>
+              <button type="button" data-place="tunnel">Spruce tunnel</button>
+            </div>
+          </div>
+          <div class="knob sky-card">
+            <h3 id="sky-title">Wet bend <span>frame 152</span></h3>
+            <p class="hint" id="sky-text" aria-live="polite">In the rain the road carries the trees upside down. Under the dry overcast the same asphalt is matt and evenly lit. In the sun the trees lay shadows across it.</p>
+          </div>
+        </div>
+      </div>
+      <div class="lede">
+        <div class="words">
+          <h2 class="title" id="weather-title">One drive, three <em>weathers</em></h2>
+          <p>All three films are the same 40 seconds: one road, one camera, the same 19,201 records of the car. The scene is built for rain or for dry, and Sunny is the dry scene with a sun. Drag the two dividers, or show one weather alone.</p>
+        </div>
         <figure class="reel sky-facts">
           <div class="knob"><h3>What each build changes <span>from the film’s source</span></h3></div>
           <table>
@@ -488,25 +399,90 @@
           </table>
         </figure>
       </div>
+    </section>
+    <section class="chapter lab is-kept" id="physics" aria-labelledby="physics-title">
+      <div class="bench">
+        <figure class="rig">
+          <figcaption>
+            <h2><span class="lab-lead">The chassis on</span> <strong class="lab-road">washboard</strong></h2>
+            <div class="chips" role="group" aria-label="View">
+              <button type="button" data-view="front">Front</button>
+              <button type="button" data-view="side">Side</button>
+              <button type="button" data-view="wheel">Wheel</button>
+              <button type="button" data-view="driver">Driver</button>
+            </div>
+          </figcaption>
+          <div class="stage lab-stage">
+            <canvas class="lab-view" role="img" aria-label="The film’s clay cutaway of the car: roll cage, driver, wheels with their springs and links, and the camera on its mount, driving along a road. Drag to look around."></canvas>
+            <span class="label lab-source">Model running in your browser</span>
+            <p class="lab-notes"><span class="lab-ghost">Grey: 24 poses a second</span><span class="lab-mag" hidden>Helmet and camera motion drawn 8× larger</span></p>
+            <p class="lab-wait">Fetching the film’s 19,201 records and its chassis</p>
+            <p class="lab-fail">This picture needs WebGL, which this browser has switched off. The traces below still run.</p>
+            <div class="controls"><button class="play lab-play" type="button" aria-label="Pause"></button><button class="zoom" type="button" aria-label="Enlarge the picture" title="Enlarge the picture"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#expand"/></svg></button></div>
+          </div>
+          <div class="instruments lab-rail">
+            <div class="stats" aria-hidden="true">
+              <span class="gear"><b id="lab-gear">4</b></span>
+              <span class="speed"><b id="lab-kmh">0</b> km/h</span>
+              <span class="rpm records"><b id="lab-records">0</b> records</span>
+            </div>
+            <div class="track">
+              <div class="asphalt"><span class="distance"></span></div>
+              <div class="car-travel" aria-hidden="true"><svg class="racer" viewBox="0 0 68 32"><use href="#racer"/></svg></div>
+              <svg class="finish" aria-hidden="true" viewBox="0 0 22 25"><use href="#flag"/></svg>
+              <input id="lab-seek" class="seek" type="range" min="0" max="959" step="1" value="0" aria-label="Place in the film">
+            </div>
+            <output class="clock" aria-live="off"><span id="lab-seconds">00.00</span> <small>s</small></output>
+            <button id="lab-rate" class="rate" type="button" title="Slow the run down">1.00×</button>
+          </div>
+          <canvas class="rig-trace" role="img" aria-label="The front-left suspension over the last two seconds: every record, and the poses kept."></canvas>
+        </figure>
+        <figure class="scope">
+          <div class="scope-key">
+            <span class="key"><i></i>480 records a second</span>
+            <span class="key kept"><i></i><span><span id="kept-n">24</span> poses a second</span></span>
+            <span class="frames">one tick, one film frame</span>
+          </div>
+          <canvas class="scope-view" role="img" aria-label="Five traces over the last two seconds: the road under the front-left tyre, the front-left suspension, the seat, the driver’s helmet and the camera on its mount."></canvas>
+        </figure>
+      </div>
       <div class="lede">
         <div class="words">
-          <h2 class="title" id="weather-title">One drive, three <em>weathers</em></h2>
-          <p>All three films are the same 40 seconds: one road, one camera, the same 19,201 records of the car. The scene is built for rain or for dry, and Sunny is the dry scene with a sun. Drag the two dividers, or give the stage to one weather.</p>
+          <h2 class="title" id="physics-title">Every bump, <em>480</em> times a second</h2>
+          <p>Nothing in the film moves by hand. A model of the car is stepped 480 times a second, and what the road does under a tyre travels on through the spring, the body, the driver and the camera. The same model runs here: drive it down a test road, or replay the film’s own record.</p>
         </div>
         <div class="knobs">
           <div class="knob">
-            <h3>Stop at <span>4 places</span></h3>
-            <div class="chips" role="group" aria-label="Places in the film">
-              <button type="button" data-place="bend">Wet bend</button>
-              <button type="button" data-place="mist">Mist</button>
-              <button type="button" data-place="ford">The ford</button>
-              <button type="button" data-place="tunnel">Spruce tunnel</button>
+            <h3>Road <span id="road-note">126 m loop</span></h3>
+            <div class="chips" role="group" aria-label="Road" data-dock>
+              <button type="button" data-road="stage">The film’s road</button>
+              <button type="button" data-road="tarmac">Wet tarmac</button>
+              <button type="button" data-road="gravel">Gravel</button>
+              <button type="button" data-road="washboard">Washboard</button>
+              <button type="button" data-road="potholes">Potholes</button>
+              <button type="button" data-road="brow">Brow</button>
             </div>
+            <p class="hint" id="road-hint"></p>
           </div>
-          <div class="knob sky-card">
-            <h3 id="sky-title">Wet bend <span>frame 152</span></h3>
-            <p class="hint" id="sky-text" aria-live="polite">In the rain the road carries the trees upside down. Under the dry overcast the same asphalt is matt and evenly lit. In the sun the trees lay shadows across it.</p>
+          <div class="knob">
+            <h3><label for="lab-speed">Speed</label> <span id="speed-note">45 km/h</span></h3>
+            <input id="lab-speed" class="slider" type="range" min="40" max="125" step="1" value="45">
           </div>
+          <div class="knob">
+            <h3>Poses kept <span id="keys-note">24 a second</span></h3>
+            <div class="chips" role="group" aria-label="Poses kept a second" data-dock>
+              <button type="button" data-keys="24">24</button>
+              <button type="button" data-keys="60">60</button>
+              <button type="button" data-keys="120">120</button>
+              <button type="button" data-keys="480">480</button>
+            </div>
+            <p class="hint" id="keys-hint"></p>
+          </div>
+          <div class="switches">
+            <label><input id="lab-shake" type="checkbox" role="switch" autocomplete="off">Draw helmet and camera 8× larger</label>
+          </div>
+          <p class="hint" id="frame-span"></p>
+          <p class="hint" id="port-check" hidden></p>
         </div>
       </div>
     </section>
@@ -514,7 +490,7 @@
       <div class="bench">
         <figure class="rig">
           <figcaption>
-            <h2>The glass in <strong class="rain-name">5 mm/h of rain</strong></h2>
+            <h2><span class="rain-lead">The glass in</span> <strong class="rain-name">5 mm/h of rain</strong></h2>
             <div class="chips" role="group" aria-label="View">
               <button type="button" data-glass="cab">Cab</button>
               <button type="button" data-glass="glass">Glass</button>
@@ -527,7 +503,7 @@
             <p class="lab-notes"><span class="rain-tip">Press the glass to throw muddy water at it</span></p>
             <p class="lab-wait">Fetching the cab and its glass</p>
             <p class="lab-fail">This picture needs WebGL 2, which this browser has switched off.</p>
-            <div class="controls"><button class="play lab-play" type="button" aria-label="Pause"></button></div>
+            <div class="controls"><button class="play lab-play" type="button" aria-label="Pause"></button><button class="zoom" type="button" aria-label="Enlarge the picture" title="Enlarge the picture"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#expand"/></svg></button></div>
           </div>
           <div class="instruments lab-rail">
             <div class="stats" aria-hidden="true">
@@ -553,12 +529,12 @@
       <div class="lede">
         <div class="words">
           <h2 class="title" id="rain-title">Rain, one <em>drop</em> at a time</h2>
-          <p>The water on the film’s windscreen is not a texture. Every raindrop has a size drawn from measured rain, lands where the car’s speed carries it and sits as a bead until air and gravity outweigh what holds it to the glass. Then it runs, takes up the beads in its way and sheds new ones behind. The blade clears what it reaches. At the ford a sheet of muddy water crosses the glass, flows, tears and dries to a film. This panel steps the same rules in your browser, over a dry frame of the film.</p>
+          <p>The water on the film’s windscreen is not a texture. Every drop lands, sits as a bead, runs and is cleared by the blade, each by rule, and at the ford a sheet of muddy water crosses the glass. This panel steps the same rules in your browser, over a dry frame of the film.</p>
         </div>
         <div class="knobs">
           <div class="knob">
             <h3>Rain <span id="rain-note">5 mm/h</span></h3>
-            <div class="chips" role="group" aria-label="Rain">
+            <div class="chips" role="group" aria-label="Rain" data-dock>
               <button type="button" data-rain="light">Light</button>
               <button type="button" data-rain="film">The film</button>
               <button type="button" data-rain="steady">Steady</button>
@@ -582,7 +558,7 @@
           </div>
           <div class="knob">
             <h3>Muddy water <span>1 mm thick, 0.7 dirt</span></h3>
-            <div class="chips acts">
+            <div class="chips acts" data-dock>
               <button type="button" id="rain-throw" class="go">Throw the ford’s wave</button>
               <button type="button" id="rain-clean">Clean the glass</button>
             </div>
@@ -592,6 +568,63 @@
             <label><input id="rain-alone" type="checkbox" role="switch" autocomplete="off">Show the water in clay</label>
           </div>
         </div>
+      </div>
+    </section>
+    <section class="chapter films" id="films" aria-labelledby="more-films">
+      <div class="films-in">
+        <div class="knob"><h3 id="more-films">More films <span>Watch on X</span></h3></div>
+        <div class="film-grid">
+          <a class="film-link" href="https://x.com/yukangchen_/status/2135771460216168536" target="_blank" rel="noopener noreferrer" aria-label="Watch Apollo 11 on X (opens in a new tab)">
+            <span class="still">
+              <img src="media/films/apollo.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+              <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>3:52</span>
+            </span>
+            <span class="film-title">Apollo 11<svg aria-hidden="true"><use href="#link"/></svg></span>
+          </a>
+          <a class="film-link" href="https://x.com/yukangchen_/status/2135405053049725358" target="_blank" rel="noopener noreferrer" aria-label="Watch The Watchmaker on X (opens in a new tab)">
+            <span class="still">
+              <img src="media/films/watchmaker.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+              <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:15</span>
+            </span>
+            <span class="film-title">The Watchmaker<svg aria-hidden="true"><use href="#link"/></svg></span>
+          </a>
+          <a class="film-link" href="https://x.com/yukangchen_/status/2135234778836381697" target="_blank" rel="noopener noreferrer" aria-label="Watch The Last Bowl on X (opens in a new tab)">
+            <span class="still">
+              <img src="media/films/bowl.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+              <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:30</span>
+            </span>
+            <span class="film-title">The Last Bowl<svg aria-hidden="true"><use href="#link"/></svg></span>
+          </a>
+          <a class="film-link" href="https://x.com/yukangchen_/status/2135684721850163548" target="_blank" rel="noopener noreferrer" aria-label="Watch Space Elevator on X (opens in a new tab)">
+            <span class="still">
+              <img src="media/films/elevator.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+              <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:28</span>
+            </span>
+            <span class="film-title">Space Elevator<svg aria-hidden="true"><use href="#link"/></svg></span>
+          </a>
+          <a class="film-link" href="https://x.com/yukangchen_/status/2135557197644095621" target="_blank" rel="noopener noreferrer" aria-label="Watch Nano Interstellar on X (opens in a new tab)">
+            <span class="still">
+              <img src="media/films/interstellar.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+              <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:30</span>
+            </span>
+            <span class="film-title">Nano Interstellar<svg aria-hidden="true"><use href="#link"/></svg></span>
+          </a>
+          <a class="film-link" href="https://x.com/yukangchen_/status/2135055694537884013" target="_blank" rel="noopener noreferrer" aria-label="Watch Relay Station on X (opens in a new tab)">
+            <span class="still">
+              <img src="media/films/relay.webp" width="640" height="360" alt="" decoding="async" loading="lazy" fetchpriority="low">
+              <span class="duration" aria-hidden="true"><svg><use href="#play"/></svg>0:15</span>
+            </span>
+            <span class="film-title">Relay Station<svg aria-hidden="true"><use href="#link"/></svg></span>
+          </a>
+        </div>
+        <footer class="foot">
+          <nav class="resources" aria-label="Resources, again">
+            <a href="https://github.com/NVlabs/nanolize">GitHub<svg aria-hidden="true"><use href="#link"/></svg></a>
+            <a href="https://openai.com/index/voyager/#animation-and-game-development">OpenAI demo<svg aria-hidden="true"><use href="#link"/></svg></a>
+            <a href="https://github.com/NVlabs/nanolize/tree/code2video-rally">Source code<svg aria-hidden="true"><use href="#link"/></svg></a>
+          </nav>
+          <a class="up" href="#top">Back to the top<svg aria-hidden="true"><use href="#link"/></svg></a>
+        </footer>
       </div>
     </section>
   </div>

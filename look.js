@@ -1,6 +1,7 @@
 // The "look closer" panel: a frame of the film at 3840 x 2160 with the film's own mesh pass under a divider, a view
 // that flies to a detail, and the film's four clay cutaways played in the same stage.
-const root = document.getElementById('details');
+// The chapter's other stage, the same moment beside GPT-Ada, is pair.js; this file's parts are in `.look-rig`.
+const root = document.getElementById('details'), rig = root.querySelector('.look-rig');
 const $ = s => root.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
@@ -44,7 +45,7 @@ const CLAY = {
 const el = {
   stage: $('.look-stage'), frames: [...root.querySelectorAll('.look-frame')], spots: $('.look-spots'), clip: $('.look-clip'), divider: $('.divider'),
   back: $('.look-back'), play: $('.look-play'), lead: $('.look-lead'), name: $('.look-name'), title: $('#look-title'), text: $('#look-text'),
-  n: $('#look-n'), of: $('#look-of'), zoom: $('#look-zoom'), unit: $('#look-unit'), travel: $('.lab-rail .car-travel'), distance: $('.lab-rail .distance'),
+  n: $('#look-n'), of: $('#look-of'), zoom: $('#look-zoom'), unit: $('#look-unit'), travel: rig.querySelector('.car-travel'), distance: rig.querySelector('.distance'),
   seek: $('#look-seek'), clock: $('#look-seconds'), tip: $('.look-tip'),
 };
 const first = query.get('look');
@@ -211,8 +212,8 @@ function wire() {
     else if (b.dataset.zoom) showFilm(b.dataset.zoom === 'close' ? state.last : null);
     else return;
     // a choice made below or beside the stage brings the stage back into view
-    const rig = el.stage.closest('.rig'), r = rig.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > innerHeight) rig.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
+    const r = el.stage.getBoundingClientRect();
+    if (r.top < -1 || r.bottom > innerHeight + 1) el.stage.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
   });
   el.back.addEventListener('click', () => showFilm(null));
   el.stage.addEventListener('keydown', e => { if (e.key === 'Escape' && state.mode === 'film' && state.detail) showFilm(null); });

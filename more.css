@@ -1,20 +1,38 @@
 /* Chapters under the first screen: the same paper, the same two columns, the same instruments. */
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-.jump{display:flex;gap:clamp(10px,calc(3.2vw - 30px),30px);margin-left:auto;font-size:clamp(12.5px,1.68svh,15px);font-weight:500;letter-spacing:-.018em;white-space:nowrap}
-.jump a{display:flex;align-items:center;gap:.3em;min-height:30px}
-.jump svg{width:1em;height:1em;transform:rotate(90deg);transition:transform .15s}
-.jump a:hover{color:#558500}
-.jump a:hover svg{transform:rotate(90deg) translate(1px,-1px)}
-@media(orientation:portrait),(max-width:1160px),(max-height:570px){.jump{display:none}}
-.more{width:min(92vw,calc(var(--side) + var(--air) + var(--room)));margin:0 auto;padding-bottom:clamp(30px,6svh,80px)}
+/* The first screen's entries: where the page goes from here. They stand where the film list stood. */
+.tour .still{aspect-ratio:16/9}
+.tour .still img{height:100%;object-fit:cover}
+.tour .film-title svg{transform:rotate(90deg)}
+.tour .film-link:is(:hover,:focus-visible) .film-title svg{transform:rotate(90deg) translate(1px,-1px)}
+/* Where the window is narrow or short the entries are one short row of links, still on the first screen. */
+@media(orientation:portrait),(orientation:landscape) and (max-height:570px){
+  .tour h2,.tour .still{display:none}
+  .tour .film-grid{display:flex;flex-wrap:wrap;gap:0 clamp(12px,4.4cqi,24px);margin-top:0}
+  .tour .film-link{display:flex;align-items:center;min-height:27px}
+  .tour .film-title{margin-top:0;font-size:clamp(12.5px,1.58svh,15px)}
+}
+@media(orientation:landscape) and (max-height:570px){
+  .shell{grid-template-areas:"nav nav" "films ." "films intro" "films gallery" "films .";grid-template-rows:var(--bar) 1fr auto auto 1fr}
+  .tour{margin-block:6px 0}
+}
+/* A chapter gives its picture about six tenths of the window and the words the rest. */
+.more{
+  --lede:clamp(290px,28vw,520px);--gutter:clamp(28px,4vw,72px);
+  --view:min(92vw - var(--lede) - var(--gutter),1400px,(100svh - var(--heading) - var(--rail) - 70px) * 16 / 9);
+  width:calc(var(--view) + var(--gutter) + var(--lede));margin:0 auto;padding-bottom:clamp(20px,4svh,56px);
+}
+/* A short window is a phone on its side: the words give the picture room. */
+@media(orientation:landscape) and (max-height:570px){.more{--lede:clamp(210px,31vw,290px)}}
 .chapter{
-  position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--side);column-gap:var(--air);align-items:start;
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--lede);column-gap:var(--gutter);align-items:start;
   padding-block:clamp(22px,4.4svh,54px) clamp(30px,6svh,72px);
   background:linear-gradient(var(--rule),var(--rule)) top center/calc(100% - 2 * var(--inset,0px)) 1px no-repeat;
 }
 .chapter:before,.chapter:after{content:"";position:absolute;top:-2px;width:5px;height:5px;background:#aac7c1}
 .chapter:before{left:var(--inset,0px)}.chapter:after{right:var(--inset,0px)}
 .bench{min-width:0}
+.anchor{position:absolute;left:0;top:0;width:0;height:0}
 .rig,.scope,.words,.knobs{container-type:inline-size;min-width:0}
 .title{font:475 9.6cqi/1.08 "Source Serif 4",Georgia,serif;letter-spacing:-.035em;white-space:normal;text-wrap:balance;color:var(--ink);padding-top:var(--heading)}
 .title em{font-style:italic;color:var(--key)}
@@ -31,7 +49,7 @@
 .chips button[aria-pressed=true]{color:#050606}
 .chips button[aria-pressed=true]:before{opacity:1}
 .chips button:focus-visible{outline-offset:1px}
-.hint{margin-top:clamp(6px,1svh,10px);font-size:clamp(12.5px,3.35cqi,15px);line-height:1.45;letter-spacing:-.01em;color:var(--muted)}
+.hint{margin-top:clamp(6px,1svh,10px);font-size:clamp(13px,3.5cqi,15.5px);line-height:1.45;letter-spacing:-.01em;color:var(--body)}
 .knobs>.hint{margin-top:0}
 .slider{appearance:none;-webkit-appearance:none;display:block;width:100%;height:28px;margin:clamp(4px,.8svh,8px) 0 0;background:transparent;cursor:pointer;--fill:50%}
 .slider::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--key) var(--fill),#ccd4dc var(--fill))}
@@ -48,7 +66,11 @@
 /* The frame on its road. */
 .rig figcaption .chips{margin:0;flex-wrap:nowrap;font-size:clamp(11px,2.25cqw,15px)}
 .rig figcaption .chips button{min-height:0;padding:.42em .8em}
+/* A heading gives way before its buttons do: it is cut short, never the row pushed wider than the page. */
+.rig h2{font-size:clamp(13px,3.42cqw,22px);min-width:0;padding-block:.22em;overflow:hidden;text-overflow:ellipsis}
+.rig figcaption .chips{flex:none}
 .rig h2 strong{white-space:nowrap}
+.lab-rail{font-size:clamp(12px,2.15cqw,15px)}
 .lab-stage{background:#0b171f}
 .lab-view{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab}
 .lab-view:active{cursor:grabbing}
@@ -80,7 +102,9 @@
 .scope-key .kept i:after{content:"";position:absolute;left:6.5px;top:-2.5px;width:7px;height:7px;border-radius:50%;background:#8a9491}
 .scope-key .frames{margin-left:auto;color:var(--muted);font:500 .86em var(--mono);letter-spacing:0}
 .lab:not(.is-kept) .scope-key .kept{display:none}
-.scope-view{display:block;width:100%;height:clamp(290px,39svh,440px);margin-top:4px;touch-action:pan-y pinch-zoom;cursor:crosshair}
+.scope-view{display:block;width:100%;height:clamp(260px,33svh,400px);margin-top:4px;touch-action:pan-y pinch-zoom;cursor:crosshair}
+/* The suspension's trace again, under the picture, wherever the scope is out of sight. */
+.rig-trace{display:none;width:calc(100% - 2 * var(--inset,0px));height:clamp(44px,6.4svh,58px);margin:2px var(--inset,0px) 0}
 
 /* Rain on the glass. */
 .wet .lab-view{cursor:crosshair}
@@ -117,6 +141,9 @@
 .spot:is(:hover,:focus-visible) span{background:var(--key);color:#050606}
 .spot:focus-visible{outline-color:#fff;outline-offset:1px}
 .spot[hidden]{display:none}
+.modes{margin-top:clamp(10px,1.8svh,18px);font-size:clamp(14px,3.9cqi,17px)}
+.modes button{min-height:32px}
+.look:not(.is-beside) :is(.duo,.duo-knobs,.only-beside),.look.is-beside :is(.look-rig,.clay,.look-knobs,.only-solo){display:none}
 .look.is-close .look-spots,.look.is-clay .look-spots{opacity:0;visibility:hidden}
 .look.is-close .look-tip,.look.is-clay .look-tip{display:none}
 .look-clip{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;background:#0b171f;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
@@ -128,9 +155,9 @@
 .look .lab-rail .speed b{width:auto;min-width:3ch}
 .look .lab-rail .records{width:auto;min-width:6.2em}
 .look .lab-rail .records b{width:auto;min-width:3.4ch;margin-right:.15em}
-.look:not(.is-clay) .lab-rail .seek{pointer-events:none}
-.look:not(.is-clay) .lab-rail :is(.car-travel,.distance){transition:transform .85s cubic-bezier(.4,0,.15,1)}
-.look-card .hint{color:var(--body);min-height:8.7em}
+/* A still frame has no place to seek to: the track shows only while a clay clip plays. */
+.look:not(.is-clay) .look-rig .track,.duo .track{visibility:hidden}
+.look-card .hint{min-height:8.7em}
 .clay h3{font-size:clamp(13px,1.9cqw,16px)}
 .clay-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.3cqw,16px);margin-top:clamp(7px,1.2svh,12px)}
 .clay-tile{display:block;text-align:left;border-radius:5px}
@@ -141,22 +168,20 @@
 .clay-tile:is(:hover,:focus-visible) .film-title,.clay-tile[aria-pressed=true] .film-title{color:#507e00}
 .clay-tile[aria-pressed=true] .still{box-shadow:0 0 0 2px #fdfdfd,0 0 0 4px var(--key)}
 @media(hover:hover){.clay-tile:hover img{transform:scale(1.025)}}
-@media(prefers-reduced-motion:reduce){.look-frame img,.look .lab-rail :is(.car-travel,.distance){transition:none!important}}
+@media(prefers-reduced-motion:reduce){.look-frame img{transition:none!important}}
 
 /* Beside GPT-Ada: one moment of both films, each render over its mesh pass, all four flown to the same part. */
 .pair-stage{background:#fdfdfd}
 .pair-grid{position:absolute;inset:0;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:clamp(2px,.35cqw,4px)}
 .pair-cell{position:relative;overflow:hidden;min-width:0;min-height:0;background:#0b171f}
 .pair-cell img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;transform-origin:0 0;transition:transform .85s cubic-bezier(.4,0,.15,1);pointer-events:none;-webkit-user-drag:none}
-.pair:not(.has-view) .pair-stage{background:#0b171f}
-.pair:not(.has-view) .pair-grid{visibility:hidden}
-.pair .lab-rail .speed{width:auto;min-width:6.6em}
-.pair .lab-rail .speed b{width:auto;min-width:3ch}
-.pair .lab-rail .records{width:auto;min-width:6.2em}
-.pair .lab-rail .records b{width:auto;min-width:3.4ch;margin-right:.15em}
-.pair .lab-rail :is(.car-travel,.distance){transition:transform .85s cubic-bezier(.4,0,.15,1)}
-.pair-card .hint{color:var(--body);min-height:5.8em}
-@media(prefers-reduced-motion:reduce){.pair-cell img,.pair .lab-rail :is(.car-travel,.distance){transition:none!important}}
+.duo:not(.has-view) .pair-stage{background:#0b171f}
+.duo:not(.has-view) .pair-grid{visibility:hidden}
+.look .duo .lab-wait{display:grid}
+.look .duo:is(.has-view,.no-view) .lab-wait{display:none}
+.look .duo.no-view .lab-fail{display:grid}
+.pair-card .hint{min-height:5.8em}
+@media(prefers-reduced-motion:reduce){.pair-cell img{transition:none!important}}
 
 /* Three weathers: one frame in three upright bands, two dividers. */
 .sky-stage{cursor:ew-resize;--a:33.333%;--b:66.667%}
@@ -173,21 +198,75 @@
 .sky:not(.has-ride) .lab-rail :is(.gear,.speed){display:none}
 .sky .lab-rail .records{width:auto;min-width:6.3em}
 .sky .lab-rail .records b{width:3ch;margin-right:.15em}
-.sky-card .hint{color:var(--body);min-height:5.8em}
-.sky-facts table{width:100%;margin-top:clamp(4px,.8svh,8px);border-collapse:collapse;table-layout:fixed;font-size:clamp(11.5px,1.6cqw,14.5px);line-height:1.3;letter-spacing:-.01em;color:var(--body)}
-.sky-facts :is(th,td){padding:.55em .9em .55em 0;text-align:left;vertical-align:top;font-weight:400;border-bottom:1px solid var(--rule)}
+.sky-card .hint{min-height:5.8em}
+.sky-facts{margin-top:clamp(16px,3svh,30px)}
+/* Beside the picture stand the words and the table; the places to stop at and what they show go under the picture. */
+@media(orientation:landscape){
+  .sky .bench .knobs{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--gutter);align-items:start;margin-top:clamp(8px,1.6svh,18px)}
+  .sky .bench .knob h3{font-size:clamp(14px,1.85cqi,19px)}
+  .sky .bench .chips{font-size:clamp(13px,1.7cqi,16px)}
+  .sky .bench .hint{font-size:clamp(13px,1.65cqi,15.5px);min-height:0}
+}
+.sky-facts table{width:100%;margin-top:clamp(4px,.8svh,8px);border-collapse:collapse;table-layout:fixed;font-size:clamp(12.5px,3.2cqw,14.5px);line-height:1.3;letter-spacing:-.01em;color:var(--body)}
+.sky-facts :is(th,td){padding:.5em .7em .5em 0;text-align:left;vertical-align:top;font-weight:400;border-bottom:1px solid var(--rule)}
 .sky-facts thead td{width:17%}
 .sky-facts thead th{font-weight:600;color:var(--ink)}
 .sky-facts tbody th{font-weight:500;color:var(--muted)}
 .sky-facts tr>:last-child{padding-right:0}
 
-@media(orientation:landscape) and (min-height:571px){
-  .lede{width:min(100%,49svh);justify-self:end}
+/* A picture can take the whole window. The chapter's first choices come along under it. */
+html.is-zoomed{overflow:hidden}
+.rig-hold{visibility:hidden}
+.rig.is-big{
+  position:fixed;inset:0;z-index:90;margin:0;overflow:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;justify-content:center;justify-content:safe center;
+  --edge:clamp(6px,1.4svh,16px);--dock:clamp(40px,5.6svh,54px);
+  --fit:min(100%,(100dvh - var(--heading) - var(--rail) - var(--dock) - var(--under,0px) - 2 * var(--edge)) * 16 / 9);
+  padding:var(--edge) clamp(10px,2vw,28px);
+  background:linear-gradient(var(--grid-line) 1px,transparent 1px) center top/1.5rem 1.5rem,linear-gradient(90deg,var(--grid-line) 1px,transparent 1px) center top/1.5rem 1.5rem;
+  background-color:#fdfdfd;
+}
+.rig.is-big>*{flex:none;width:var(--fit);margin-inline:auto}
+#physics .rig.is-big{--under:clamp(46px,6.6svh,60px)}
+.rig.is-big .rig-trace{display:block}
+.dock{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 clamp(14px,2.4cqw,36px);min-height:var(--dock)}
+.dock-group{display:flex;align-items:center;gap:.55em;min-width:0}
+.dock-name{font:500 clamp(10.5px,1cqw,12.5px) var(--mono);color:var(--muted);white-space:nowrap}
+.dock .chips{margin:0;flex-wrap:nowrap;font-size:clamp(12px,1.3cqw,15px)}
+.dock .chips button{min-height:0;padding:.42em .8em}
+
+/* The other films, and the page's last links. */
+.chapter.films{display:block;padding-bottom:clamp(6px,1.6svh,20px)}
+.films-in{container-type:inline-size;min-width:0}
+.films .film-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.6cqi,22px)}
+.films .film-title{font-size:clamp(12px,1.35cqi,15.5px)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;margin-top:clamp(22px,4svh,44px);padding-top:clamp(8px,1.4svh,14px);border-top:1px solid var(--rule)}
+.foot .resources{margin-top:0;gap:clamp(14px,2.4cqi,30px);font-size:clamp(13px,1.3cqi,16px)}
+.up{display:flex;align-items:center;gap:.3em;min-height:30px;font-size:clamp(13px,1.3cqi,16px);font-weight:500;letter-spacing:-.012em;white-space:nowrap}
+.up svg{width:1em;height:1em;transform:rotate(-45deg);transition:transform .15s}
+.up:hover{color:#558500}
+.up:hover svg{transform:rotate(-45deg) translate(1px,-1px)}
+@container (max-width:900px){
+  .films .film-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2.6cqi,20px)}
+  .films .film-title{font-size:clamp(12px,2.1cqi,15.5px)}
+}
+@container (max-width:480px){
+  .films .film-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3.6cqi,20px)}
+  .films .film-title{font-size:clamp(12px,3.35cqi,15px)}
+}
+
+@media(orientation:landscape){
+  /* the picture and all five traces fit one window together */
+  #physics .scope-view{height:clamp(236px,calc(100svh - var(--view) * 9 / 16 - var(--rail) - 78px),400px)}
 }
 @media(orientation:landscape) and (min-height:760px){
   .lede{position:sticky;top:clamp(10px,2.4svh,28px)}
 }
 @media(orientation:portrait){
+  /* the entries become one short row of links between the words and the two players */
+  :root{--reserve:clamp(226px,28.6svh,284px)}
+  .shell{grid-template-areas:"nav" "intro" "gallery" "films"}
+  .tour{margin:0 var(--inset,0px) clamp(2px,.6svh,8px)}
   .more{width:min(94vw,var(--room),1120px)}
   .chapter{display:flex;flex-direction:column;align-items:stretch;padding-block:clamp(16px,2.6svh,28px) clamp(26px,4svh,44px)}
   .bench,.lede{display:contents}
@@ -195,10 +274,19 @@
   .reel{order:4;margin-top:clamp(14px,2.4svh,26px)}
   .title{font-size:min(9.6cqi,4.1svh,42px);padding-top:0}
   .scope-view{height:clamp(300px,42svh,420px)}
+  /* the picture stays in sight while the controls under it are used: its heading scrolls away, the stage and the rail hold */
+  .rig{position:sticky;top:calc(-1 * var(--heading));z-index:6;
+    background:linear-gradient(var(--grid-line) 1px,transparent 1px) center top/1.5rem 1.5rem,linear-gradient(90deg,var(--grid-line) 1px,transparent 1px) center top/1.5rem 1.5rem;
+    background-color:#fdfdfd;box-shadow:0 1px 0 var(--rule)}
+  .rig .stage{width:min(100%,34svh * 16 / 9);margin-inline:auto}
+  #physics .rig-trace{display:block}
+  .controls .zoom{display:none}                /* the picture is already as wide as the window */
 }
+@media(orientation:portrait) and (max-height:750px){:root{--reserve:196px}}
+@media(orientation:portrait) and (max-height:610px){:root{--reserve:172px}}
 @media(orientation:portrait) and (max-width:635px){
   .more{width:min(100%,max(380px,var(--room)))}
-  .words,.knobs,.scope,.clay,.sky-facts{padding-inline:var(--inset)}
+  .words,.knobs,.scope,.clay,.sky-facts,.films-in{padding-inline:var(--inset)}
 }
 @container (max-width:620px){
   .wet .lab-rail .mud{display:none}
@@ -209,12 +297,16 @@
   .clay .duration{font-size:10px}
 }
 @container (max-width:450px){
-  .sky-lead{display:none}
-  .sky-name{display:inline-block}
-  .sky-name::first-letter{text-transform:uppercase}
+  /* on a narrow picture a heading keeps only its name */
+  :is(.sky-lead,.lab-lead,.rain-lead,.look-lead,.pair-lead){display:none}
+  .rig h2::first-letter{text-transform:uppercase}
   .wet .lab-rail .landing{display:none}
   .lab-rail .records{width:9.9em}
   .scope-key .frames{display:none}
+}
+@container (max-width:380px){
+  /* the car needs its road: the count of records gives way first */
+  :is(#physics,.sky) .lab-rail .records{display:none}
 }
 @container (max-width:356px){
   .rig figcaption .chips button{padding:.42em .6em}

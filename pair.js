@@ -1,11 +1,12 @@
-// The "beside GPT-Ada" panel: one moment of the Rainy film next to the reference at the same elapsed time, each
+// "Look closer", beside GPT-Ada: one moment of the Rainy film next to the reference at the same elapsed time, each
 // film's render over its own mesh pass, and a view that flies all four pictures to the same part.
 // Both films are shown at 1920 x 1080, the size of the GPT-Ada pictures; ours is scaled down from 3840 x 2160.
-const root = document.getElementById('beside');
+// The chapter has two stages, the film on its own (look.js) and this one; this file also switches between them.
+const root = document.getElementById('details'), rig = root.querySelector('.duo');
 const $ = s => root.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
-const FPS = 24, FILM_FRAMES = 960, FILM_SECONDS = 40, FLIGHT = 850;
+const FPS = 24, FLIGHT = 850;
 const MEDIA = 'media/pair/', V = '?v=1';
 
 // A pair is two windows of the same width, one on each film's 1920 x 1080 picture: `ada` and `ours` are the left
@@ -30,7 +31,7 @@ const KINDS = ['a', 'n', 'am', 'nm'];
 const el = {
   stage: $('.pair-stage'), imgs: [...root.querySelectorAll('.pair-cell img')], lead: $('.pair-lead'), name: $('.pair-name'),
   title: $('#pair-title'), text: $('#pair-text'), n: $('#pair-n'), clock: $('#pair-seconds'),
-  travel: $('.lab-rail .car-travel'), distance: $('.lab-rail .distance'),
+  modes: [...root.querySelectorAll('[data-mode]')],
 };
 const first = query.get('pair');
 const state = {
@@ -71,13 +72,13 @@ function show(pair) {
     el.imgs.forEach((im, i) => { im.src = srcs[i]; });
     state.shown = id;
     place(false);
-    root.classList.add('has-view'); root.classList.remove('no-view');
-  }).catch(() => { if (mine === state.busy && !state.shown) root.classList.add('no-view'); });
+    rig.classList.add('has-view'); rig.classList.remove('no-view');
+  }).catch(() => { if (mine === state.busy && !state.shown) rig.classList.add('no-view'); });
 }
 
 function describe() {
-  const p = PAIRS[state.pair], t = (state.frame - 1) / FPS, part = t / FILM_SECONDS;
-  root.classList.toggle('is-close', !!p);
+  const p = PAIRS[state.pair], t = (state.frame - 1) / FPS;
+  rig.classList.toggle('is-close', !!p);
   el.lead.textContent = `${t.toFixed(2)} s in,`;
   el.name.textContent = p ? p.name : 'both whole frames';
   el.title.firstChild.data = (p ? p.title : 'The whole frame') + ' ';
@@ -85,7 +86,6 @@ function describe() {
   el.text.textContent = p ? p.text : WHOLE;
   el.n.textContent = state.frame;
   el.clock.textContent = t.toFixed(2).padStart(5, '0');
-  el.travel.style.transform = `translate3d(${100 * part}%,0,0)`; el.distance.style.transform = `scaleX(${part})`;
   for (const b of root.querySelectorAll('[data-pair]')) b.setAttribute('aria-pressed', String(b.dataset.pair === state.pair));
   for (const b of root.querySelectorAll('[data-pzoom]')) b.setAttribute('aria-pressed', String((b.dataset.pzoom === 'close') === !!p));
 }
@@ -97,10 +97,25 @@ root.addEventListener('click', e => {
   else if (b.dataset.pzoom) show(b.dataset.pzoom === 'close' ? state.last : null);
   else return;
   // a choice made beside the stage brings the stage back into view
-  const rig = el.stage.closest('.rig'), r = rig.getBoundingClientRect();
-  if (r.top < 0 || r.bottom > innerHeight) rig.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
+  const r = el.stage.getBoundingClientRect();
+  if (r.top < -1 || r.bottom > innerHeight + 1) el.stage.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
 });
 el.stage.addEventListener('keydown', e => { if (e.key === 'Escape' && state.pair) show(null); });
+
+// ---------------------------------------------------------------- the chapter's two stages
+// "#beside" is the old address of this comparison, and the first screen links to it: it opens the chapter with
+// GPT-Ada beside the film. "#details" opens it with the film on its own.
+function setMode(beside) {
+  root.classList.toggle('is-beside', beside);
+  for (const b of el.modes) b.setAttribute('aria-pressed', String((b.dataset.mode === 'beside') === beside));
+}
+for (const b of el.modes) b.addEventListener('click', () => setMode(b.dataset.mode === 'beside'));
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[href="#beside"],a[href="#details"]');
+  if (a) setMode(a.hash === '#beside');
+});
+addEventListener('hashchange', () => { if (location.hash === '#beside') setMode(true); else if (location.hash === '#details') setMode(false); });
+setMode(location.hash === '#beside' || (query.has('pair') && !query.has('look')));
 
 describe();
 new IntersectionObserver(([e], io) => {

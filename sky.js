@@ -200,8 +200,8 @@ function wire() {
       state.place = b.dataset.place; card();
       seekTo(PLACES[state.place].frame);
     } else return;
-    const rig = el.stage.closest('.rig'), r = rig.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > innerHeight) rig.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
+    const r = el.stage.getBoundingClientRect();
+    if (r.top < -1 || r.bottom > innerHeight + 1) el.stage.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
   });
   el.play.addEventListener('click', () => { state.wanted = video.paused; sync(); });
   el.rate.addEventListener('click', () => {

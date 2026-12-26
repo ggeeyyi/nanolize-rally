@@ -1,7 +1,7 @@
 // The ride laboratory: the car's frame on a road, driven by the film's 480 Hz record or by the same model run
 // live on a test road. One picture of the frame, one scope that follows a bump from the road to the lens.
 import {Ride, CAR, G, RATE, SUB, telemetry} from './ride.js';
-import {ROADS, RIPPLE, DS, table, height, meanAlong} from './roads.js';
+import {ROADS, RIPPLE, DS, table, height, meanAlong} from './roads.js?v=2';
 
 const root = document.getElementById('physics');
 const $ = s => root.querySelector(s);
@@ -36,10 +36,12 @@ function kept(t, keys, out) {                   // the same run with `keys` pose
 
 // ---- state --------------------------------------------------------------------------------------------------------
 const pick = (name, list, fallback) => list.includes(query.get(name)) ? query.get(name) : fallback;
+// The chapter opens on the washboard, seen at the wheel: its ripples arrive about as often as the wheels hop, which is
+// where 24 poses a second lose the motion. The film's own record is one press away.
 const state = {
-  road: pick('road', Object.keys(ROADS), 'stage'), kmh: clamp(Math.round(+query.get('kmh')) || 0, 0, 125),
+  road: pick('road', Object.keys(ROADS), 'washboard'), kmh: clamp(Math.round(+query.get('kmh')) || 0, 0, 125),
   keys: +pick('keys', ['24', '60', '120', '480'], '24'), rate: +pick('rate', ['1', '0.25', '0.05'], '1'),
-  shake: query.get('shake') === '8' ? 8 : 1, view: pick('view', ['front', 'side', 'wheel', 'driver'], 'front'),
+  shake: query.get('shake') === '8' ? 8 : 1, view: pick('view', ['front', 'side', 'wheel', 'driver'], 'wheel'),
   playing: !reduce.matches && query.get('play') !== '0', t: +query.get('t') || 0, visible: false,
 };
 if (state.kmh && state.kmh < 40) state.kmh = 40;
@@ -444,8 +446,8 @@ async function makeView() {
 
 // ---- the scope: five rows from the road to the lens ---------------------------------------------------------------
 const ROWS = [
-  {key: 'road', name: 'Road under the front-left tyre', unit: 'mm', k: 1000, step: 10, digits: 0},
-  {key: 'q0', name: 'Front-left suspension', unit: 'mm', k: 1000, step: 10, digits: 0},
+  {key: 'road', name: 'Road under the front-left tyre', unit: 'mm', k: 1000, step: 5, digits: 0},
+  {key: 'q0', name: 'Front-left suspension', unit: 'mm', k: 1000, step: 5, digits: 0},
   {key: 'accZ', name: 'Seat, up and down', unit: 'g', k: 1 / G, step: 0.25, digits: 2},
   {key: 'hz', name: 'Helmet, up and down', unit: 'mm', k: 1000, step: 2, digits: 1},
   {key: 'm1', name: 'Camera on its mount', unit: '°', k: 180 / Math.PI, step: 0.1, digits: 2},
@@ -465,6 +467,20 @@ new ResizeObserver(() => { fitScope(); dirty = true; }).observe(scopeEl);
 scopeEl.addEventListener('pointermove', e => { hoverX = e.clientX - scopeEl.getBoundingClientRect().left; dirty = true; });
 for (const n of ['pointerleave', 'pointercancel']) scopeEl.addEventListener(n, () => { hoverX = null; dirty = true; });
 const trim = (v, step) => v >= 10 || step >= 1 ? String(Math.round(v)) : v.toFixed(step < 0.2 ? 1 : 2).replace(/\.?0+$/, '');
+/** One row's two lines between records iA and iB: the kept poses joined by straight lines, and over them every record. */
+function strokes(c, a, key, X, Y, tStart, lo, iA, iB) {
+  c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 2;
+  if (state.keys < RATE) {
+    const kA = Math.ceil(Math.max(tStart, rec.t0 + lo / RATE) * state.keys - 1e-6), kB = Math.floor(latest() * state.keys + 1e-6);
+    c.strokeStyle = KEPT_LINE; c.beginPath();
+    for (let k = kA; k <= kB; k++) { sample(k / state.keys, KA); const x = X(k / state.keys), y = Y(KA[key]); k === kA ? c.moveTo(x, y) : c.lineTo(x, y); }
+    c.stroke();
+    if (state.keys <= 60) { c.fillStyle = KEPT_LINE; for (let k = kA; k <= kB; k++) { sample(k / state.keys, KA); c.beginPath(); c.arc(X(k / state.keys), Y(KA[key]), state.keys === 24 ? 3 : 2, 0, 6.2832); c.fill(); } }
+  }
+  c.strokeStyle = LINE; c.beginPath();
+  for (let i = iA; i <= iB; i++) { const x = X(rec.t0 + i / RATE), y = Y(a[i % CAP]); i === iA ? c.moveTo(x, y) : c.lineTo(x, y); }
+  c.stroke();
+}
 function drawScope(tEnd) {
   if (!scopeW) fitScope();
   if (!scopeW) return;
@@ -512,17 +528,7 @@ function drawScope(tEnd) {
     c.strokeStyle = HAIR; c.beginPath(); c.moveTo(x0, Math.round(mid) + 0.5); c.lineTo(x1, Math.round(mid) + 0.5); c.stroke();
     if (iB > iA) {
       c.save(); c.beginPath(); c.rect(x0, top + 1, x1 - x0, rh - 1); c.clip();
-      c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 2;
-      if (state.keys < RATE) {                                       // the kept poses and the straight lines between them
-        const kA = Math.ceil(Math.max(tStart, rec.t0 + lo / RATE) * state.keys - 1e-6), kB = Math.floor(latest() * state.keys + 1e-6);
-        c.strokeStyle = KEPT_LINE; c.beginPath();
-        for (let k = kA; k <= kB; k++) { sample(k / state.keys, KA); const x = X(k / state.keys), y = Y(KA[R.key]); k === kA ? c.moveTo(x, y) : c.lineTo(x, y); }
-        c.stroke();
-        if (state.keys <= 60) { c.fillStyle = KEPT_LINE; for (let k = kA; k <= kB; k++) { sample(k / state.keys, KA); c.beginPath(); c.arc(X(k / state.keys), Y(KA[R.key]), state.keys === 24 ? 3 : 2, 0, 6.2832); c.fill(); } }
-      }
-      c.strokeStyle = LINE; c.beginPath();
-      for (let i = iA; i <= iB; i++) { const x = X(rec.t0 + i / RATE), y = Y(a[i % CAP]); i === iA ? c.moveTo(x, y) : c.lineTo(x, y); }
-      c.stroke();
+      strokes(c, a, R.key, X, Y, tStart, lo, iA, iB);
       if (hover !== null) { c.fillStyle = LINE; c.strokeStyle = PAPER; c.lineWidth = 2; c.beginPath(); c.arc(X(hover), Y(HOVER[R.key]), 4.5, 0, 6.2832); c.fill(); c.stroke(); }
       c.restore();
     }
@@ -537,6 +543,38 @@ function drawScope(tEnd) {
     c.strokeStyle = MUTED; c.lineWidth = 1; c.beginPath(); c.moveTo(x, head); c.lineTo(x, H - foot); c.stroke();
     text(HOVER.t.toFixed(3) + ' s', x + (right ? -6 : 6), H - foot - 5, tiny, INK, right ? 'right' : 'left', true);
   }
+}
+
+// ---- the suspension's row again, under the picture ---------------------------------------------------------------
+// Where the scope is out of sight (under the controls on a phone, behind the enlarged picture) the row that answers the
+// road first stays with the picture. It is drawn on the scope's own scale.
+const miniEl = $('.rig-trace'), mctx = miniEl.getContext('2d');
+let miniW = 0, miniH = 0;
+function fitMini() {
+  const w = miniEl.clientWidth, h = miniEl.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
+  miniW = w; miniH = h;
+  if (!w || !h) return;
+  miniEl.width = Math.round(w * d); miniEl.height = Math.round(h * d); mctx.setTransform(d, 0, 0, d, 0, 0);
+}
+new ResizeObserver(() => { fitMini(); dirty = true; }).observe(miniEl);
+function drawMini(tEnd) {
+  if (!miniW || !miniH) return;
+  const c = mctx, W = miniW, H = miniH, R = ROWS[1], a = rec[R.key], gutter = 62;
+  const x0 = 0, x1 = W - gutter, tStart = tEnd - SPAN, X = t => x0 + (t - tStart) / SPAN * (x1 - x0);
+  const lo = Math.max(0, rec.n - CAP + 1), iA = Math.max(lo, Math.floor((tStart - rec.t0) * RATE)), iB = Math.min(rec.n - 1, Math.ceil((tEnd - rec.t0) * RATE));
+  const mid = H * 0.64, amp = H * 0.27, Y = v => mid - clamp(v * R.k / R.half, -1.25, 1.25) * amp;
+  c.clearRect(0, 0, W, H); c.textBaseline = 'alphabetic'; c.lineWidth = 1;
+  c.strokeStyle = HAIR; c.beginPath(); c.moveTo(x0, Math.round(mid) + 0.5); c.lineTo(x1, Math.round(mid) + 0.5); c.stroke();
+  if (iB > iA) { c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, H); c.clip(); strokes(c, a, R.key, X, Y, tStart, lo, iA, iB); c.restore(); }
+  const label = `500 11px ${SANS}`, tiny = `500 10px ${MONO}`;
+  const text = (s, x, font, color, align = 'left', y = 11) => {
+    c.font = font; c.textAlign = align; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = PAPER; c.strokeText(s, x, y); c.fillStyle = color; c.fillText(s, x, y);
+  };
+  text(R.name, x0, label, INK);
+  text('±' + trim(R.half, R.step) + ' ' + R.unit, x0 + c.measureText(R.name).width + 8, tiny, MUTED);
+  const v = (rec.n ? a[(rec.n - 1) % CAP] : 0) * R.k, shown = Math.abs(v).toFixed(R.digits);
+  text((v < 0 && +shown ? '−' : '') + shown, W - 17, `650 13px ${MONO}`, INK, 'right', mid + 5);
+  text(R.unit, W - 14, tiny, MUTED, 'left', mid + 5);
 }
 
 // ---- controls and the clock ---------------------------------------------------------------------------------------
@@ -600,7 +638,7 @@ const shown = {};
 const put = (node, key, value) => { if (shown[key] !== value) { shown[key] = value; node.textContent = value; } };
 function tick(now) {
   requestAnimationFrame(tick);
-  const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now;
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000 || 0)); last = now;
   if (!state.visible || document.hidden) return;
   const stage = state.road === 'stage';
   if (stage && !film) return;
@@ -612,7 +650,7 @@ function tick(now) {
   sample(td, NOW);
   const K = state.keys < RATE && td - 1 / state.keys >= rec.t0 ? kept(td, state.keys, KEPT) : null;
   view?.draw(NOW, K, state.playing ? dt * state.rate : 0, now);
-  drawScope(td);
+  drawScope(td); drawMini(td);
   // the rail
   put(el.kmh, 'kmh', String(Math.round(NOW.v * 3.6)));
   put(el.records, 'records', (stage ? Math.round(td * RATE) : rec.n).toLocaleString('en-US'));

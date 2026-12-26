@@ -319,6 +319,15 @@ function wipe(dt) {
 
 function throwFord() { for (const s of FORD) queue.push([pane.t + s.after, { x: s.at[0] * glass.W, y: s.at[1] * glass.HC, size: s.size, strength: s.strength, dirt: s.dirt, way: s.way }]); dirty = true; }
 
+/** While the panel is paused, thrown water would wait unseen: step just far enough for it to land, and show that once. */
+function settle() {
+  if (state.playing || !queue.length) return;
+  let until = pane.t;
+  for (const q of queue) until = Math.max(until, q[0]);
+  advance(until - pane.t + 0.15);
+  dirty = true;
+}
+
 function advance(seconds) {
   const n = Math.max(1, Math.ceil(seconds * 120 - 1e-6)), dt = seconds / n;
   for (let k = 0; k < n; k++) {
@@ -342,7 +351,7 @@ function readout() {
 
 function tick(now) {
   requestAnimationFrame(tick);
-  const real = Math.min(0.05, (now - last) / 1000);
+  const real = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame's own time can lie before the last one read
   last = now;
   if (!gfx || !state.visible || document.hidden) return;
   if (eye.to) {
@@ -415,7 +424,7 @@ function wire() {
   el.speed.addEventListener('input', () => { state.kmh = +el.speed.value; describe(); dirty = true; });
   el.alone.checked = state.alone;
   el.alone.addEventListener('change', () => { state.alone = el.alone.checked; dirty = true; });
-  el.throw.addEventListener('click', throwFord);
+  el.throw.addEventListener('click', () => { throwFord(); settle(); });
   el.clean.addEventListener('click', () => { pane.clear(); queue.length = 0; dirty = true; });
   el.play.addEventListener('click', () => setPlaying(!state.playing));
   el.rate.addEventListener('click', () => setRate(state.rate === 1 ? 0.25 : state.rate === 0.25 ? 0.05 : 1));
@@ -440,6 +449,7 @@ function wire() {
     if (!pane.onAt(x, y)) return;
     queue.push([pane.t, { x, y, size: 0.62, strength: 0.9, dirt: 0.7, way: [0.1, 1] }]);
     el.tip.hidden = true; dirty = true;
+    settle();
   });
   c.addEventListener('pointercancel', () => { down = null; });
 }

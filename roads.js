@@ -28,7 +28,7 @@ const crest = (s, at, h, up, down) => h * Math.exp(-0.5 * ((s - at) / (s < at ? 
 
 export const RIPPLE = 0.9;       // metres between the washboard's crests
 export const ROADS = {
-  stage: {name: 'The stage', on: 'the stage', kmh: null},
+  stage: {name: 'The film’s road', on: 'the film’s road', kmh: null},
   tarmac: {name: 'Wet tarmac', on: 'wet tarmac', L: 120, kmh: 100, make(H, ns, L) { roughness(H, ns, L, 64e-6, 2, 11); }},
   gravel: {name: 'Gravel', on: 'gravel', L: 120, kmh: 80, make(H, ns, L) { roughness(H, ns, L, 420e-6, 1.6, 5); }},
   washboard: {name: 'Washboard', on: 'washboard', L: 126, kmh: 45, make(H, ns, L) {
