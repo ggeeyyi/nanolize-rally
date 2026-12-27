@@ -53,6 +53,9 @@ svg{display:block}
 .toolbar,.switches{gap:clamp(18px,2.1vw,36px);white-space:nowrap}
 .toolbar{font-size:clamp(13px,1.02vw,15px);font-weight:500;letter-spacing:-.018em}
 .switches label{min-height:34px;gap:9px;cursor:pointer;touch-action:manipulation;user-select:none}
+/* Reserve room for the longer translation. Keep the switch and its hit area in place. */
+.mast .switches label{display:grid;grid-template-columns:max-content 6.7em;line-height:1.25}
+.mast .switches label+label{grid-template-columns:max-content 5.8em}
 .switches input{
   --travel:12px;--knob:12px;--rim:3px;
   appearance:none;-webkit-appearance:none;flex:none;
@@ -65,7 +68,7 @@ svg{display:block}
 .switches input:focus-visible,#seek:focus-visible{outline:2px solid #527f05;outline-offset:4px}
 .quality{position:relative;display:flex;align-items:center;flex:none;color:#262b29}
 .quality:before{content:"";height:1.22em;width:1px;margin-right:clamp(14px,1.7vw,30px);background:var(--rule)}
-.quality select{appearance:none;-webkit-appearance:none;font:inherit;letter-spacing:inherit;padding:4px 1.35em 4px 0;min-height:32px;text-align:right;text-align-last:right;color:inherit;cursor:pointer;border:0;background:transparent}
+.quality select{width:7.2em;appearance:none;-webkit-appearance:none;font:inherit;line-height:1.25;letter-spacing:inherit;padding:4px 1.35em 4px 0;min-height:32px;text-align:right;text-align-last:right;color:inherit;cursor:pointer;border:0;background:transparent}
 .quality select:focus-visible{outline:2px solid #527f05;outline-offset:2px}
 .quality select:hover{color:#4c7800}
 .quality svg{position:absolute;right:1px;width:.75em;pointer-events:none}
@@ -282,23 +285,23 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
 }
 @container site (max-width:455px){
   .toolbar,.switches{gap:3.3cqi}
-  .toolbar{font-size:clamp(10px,3.1cqi,12.5px)}
+  .toolbar{font-size:clamp(10px,3.02cqi,12.5px)}
   .switches label{gap:1.5cqi;min-height:30px}
   .switches input{--knob:clamp(9px,2.7cqi,11px);--travel:var(--knob);--rim:2px}
   .quality:before{margin-right:2.25cqi}
-  .quality select{padding-right:1.05em}
+  .quality select{width:6.9em;padding-right:1.05em}
   .brand img{width:6.5cqi;height:6.5cqi}
 }
 
 @container site (max-width:352px){
-  .toolbar,.switches{gap:2.6cqi}
+  .toolbar,.switches{gap:2.4cqi}
   .switches label{gap:1.3cqi}
   .quality:before{margin-right:2cqi}
 }
-@container site (max-width:302px){
+@container site (max-width:325px){.quality:before{display:none}}
+@container site (max-width:318px){
   .brand{display:none}
   .toolbar{width:100%;justify-content:space-between}
-  .quality:before{display:none}
 }
 @container (max-width:450px){.tach{width:9cqw}.instruments{gap:2cqw;font-size:11px}.stats{gap:1.8cqw}.speed{width:6.95em}.speed b{font-size:1.61em}.rpm{width:5.75em}.rpm b{font-size:1.32em}}
 @container (max-width:356px){.tach{display:none}.picture .label{font-size:10px}.controls button{width:29px}.handle{width:28px}h2{font-size:12px}}
