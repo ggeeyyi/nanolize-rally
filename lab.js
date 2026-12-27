@@ -2,7 +2,7 @@
 // live on a test road. One picture of the frame, one scope that follows a bump from the road to the lens.
 import {Ride, CAR, G, RATE, SUB, telemetry} from './ride.js';
 import {ROADS, RIPPLE, DS, table, height, meanAlong} from './roads.js?v=3';
-import {tr, onLang} from './i18n.js?v=2';
+import {tr, zh, onLang} from './i18n.js?v=3';
 
 const root = document.getElementById('physics');
 const $ = s => root.querySelector(s);
@@ -27,7 +27,7 @@ function sample(t, out) {                       // the record at time t, between
   for (const k of FIELDS) out[k] = rec[k][p] + (rec[k][q] - rec[k][p]) * f;
   return out;
 }
-const KA = {}, KB = {}, NOW = {}, KEPT = {}, HOVER = {};
+const KA = {}, KB = {}, NOW = {}, KEPT = {}, EDGE = {};
 function kept(t, keys, out) {                   // the same run with `keys` poses a second and straight lines between
   const a = Math.floor(t * keys + 1e-6) / keys, f = (t - a) * keys;
   sample(a, KA); sample(a + 1 / keys, KB);
@@ -54,8 +54,13 @@ const h4 = [0, 0, 0, 0], readout = {};
 function startRoad() {
   if (state.road === 'stage') {
     if (!film) return;
-    state.t = clamp(state.t, 0, 39.9);
-    resetRecord(state.t); pushStage(state.t);
+    // Keep the requested instant exact, including on the very first frame of a seek.
+    // Preload two seconds of history and the next pair of interpolation endpoints.
+    state.t = clamp(state.t, 0, 40);
+    const first = Math.max(0, Math.floor((state.t - SPAN - 1 / 24) * RATE));
+    resetRecord(first / RATE);
+    for (let i = first; i <= Math.min(film.n - 1, Math.ceil((state.t + 1 / 24) * RATE)); i++) pushStage(i / RATE);
+    return;
   } else {
     roadNow = table(state.road);
     if (!state.kmh) state.kmh = ROADS[state.road].kmh;
@@ -93,8 +98,8 @@ function pushStage(t) {
 function advance(seconds) {
   let target = state.t + seconds;
   if (state.road === 'stage') {
-    if (target >= 40) { resetRecord(0); pushStage(0); target = Math.min(seconds, 0.07); }
-    while (latest() < target) pushStage(latest() + 1 / RATE);
+    if (target >= 40) { resetRecord(0); pushStage(0); target %= 40; }
+    while (latest() < Math.min(40, target + 1 / 24) - 1e-8) pushStage(latest() + 1 / RATE);
   } else {
     while (latest() < target) { for (let k = 0; k < SUB; k++) stepLab(1 / RATE / SUB); pushLab(); }
   }
@@ -142,12 +147,12 @@ async function loadFilm() {
   stageRef = smooth(ch.carZ, 240);               // the height the picture hangs on: the body without its quick motion
   film = {ch, n, roadFL, headRest: rest / n};
   root.classList.add('has-film');
-  if (state.road === 'stage') { startRoad(); dirty = true; }
+  if (state.road === 'stage') { startRoad(); dirty = true; publish(undefined, true); }
   setTimeout(checkPort, 400);
   fetch('media/data/stage.json').then(r => r.json()).then(d => {
     const order = Object.keys(MARKS), list = d.events.filter(e => MARKS[e.kind]).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.t - b.t);
     for (const e of list) if (!marks.some(m => Math.abs(m.t - e.t) < 0.3)) marks.push({t: e.t, text: MARKS[e.kind]});
-    marks.sort((a, b) => a.t - b.t);
+    marks.sort((a, b) => a.t - b.t); dirty = true;
   }).catch(() => {});
 }
 function stageHeight(s, y) {
@@ -260,7 +265,7 @@ async function makeView() {
   const rig = new THREE.Group(); rig.rotation.x = -Math.PI / 2; scene.add(rig);
   const UPZ = new THREE.Vector3(0, 0, 1);
   const car = new THREE.Group(), ghost = new THREE.Group(); rig.add(car, ghost);
-  part('car', car); shade('car', ghost, 'Cutaway | tube', ghostMat);
+  const chassis = part('car', car); shade('car', ghost, 'Cutaway | tube', ghostMat);
   // the head turns about the base of the neck, so the helmet's centre moves as the record says
   const shell = model.nodes.head.find(p => p.mat === 'Studio / white').geo; shell.computeBoundingBox();
   const crown = shell.boundingBox.getCenter(new THREE.Vector3()), NECK = 0.19, neck = new THREE.Vector3(crown.x - 0.015, crown.y, crown.z - NECK);
@@ -352,6 +357,57 @@ async function makeView() {
     return (hgt[i * NZ + j] * (1 - g) + hgt[i * NZ + j + 1] * g) * (1 - f) + (hgt[(i + 1) * NZ + j] * (1 - g) + hgt[(i + 1) * NZ + j + 1] * g) * f + 0.006;
   };
 
+  // The contact patch follows the same road surface as the wheel, even on a crest.
+  const loop = new THREE.BufferAttribute(new Float32Array(48 * 3), 3);
+  const patch = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', loop),
+    new THREE.LineBasicMaterial({color: '#c6fc6f'}));
+  patch.frustumCulled = false; scene.add(patch);
+  function markRoad() {
+    patch.visible = probe?.row === 0;
+    if (!patch.visible) return;
+    for (let i = 0; i < loop.count; i++) {
+      const angle = i * 2 * Math.PI / loop.count;
+      const x = HX + .25 * Math.sin(angle), z = -HY + .19 * Math.cos(angle);
+      loop.setXYZ(i, x, groundAt(x, z) + .004, z);
+    }
+    loop.needsUpdate = true;
+  }
+  // Tint individual meshes, never the shared material or the comparison ghost.
+  const seatShell = chassis.children.find(m => m.material === skin['Cutaway | seat']);
+  const targets = [
+    null,
+    [corners[0].strut, corners[0].coil, new THREE.Vector3(0, 0, 0.176)],
+    [seatShell, car, new THREE.Vector3(-0.14, 0.53, 0.47)],
+    [head, head, crown.clone().sub(neck)],
+    [mount, mount, lens],
+  ];
+  const tints = new Map(), originals = new Map(), mark = new THREE.Vector3();
+  let lit = -1;
+  function illuminate(index) {
+    if (lit === index) return;
+    for (const [mesh, material] of originals) mesh.material = material;
+    originals.clear(); lit = index;
+    targets[lit]?.[0]?.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      const mat = mesh.material;
+      if (!tints.has(mat)) {
+        const tint = mat.clone();
+        tint.color.set('#afe838'); tint.emissive.set('#588800');
+        tints.set(mat, tint);
+      }
+      originals.set(mesh, mat); mesh.material = tints.get(mat);
+    });
+  }
+  // This marker follows the projected surface even when the reader orbits the model.
+  function locate() {
+    if (lit < 0) { locator.hidden = true; return; }
+    if (lit === 0) mark.set(HX, groundAt(HX, -HY), -HY);
+    else targets[lit][1].localToWorld(mark.copy(targets[lit][2]));
+    mark.project(cam);
+    locator.hidden = Math.max(Math.abs(mark.x), Math.abs(mark.y), Math.abs(mark.z)) > 1;
+    locator.style.left = (mark.x + 1) * 50 + '%'; locator.style.top = (1 - mark.y) * 50 + '%';
+  }
+
   // the eye: bearing, height angle, distance, and the point looked at
   const views = {front: [38, 13, 5.9, 0.05, 0.6, 0], side: [90, 5, 6.2, 0, 0.6, 0], wheel: [52, 10, 2.6, 1.28, 0.42, -0.62], driver: [28, 12, 3, -0.05, 0.98, -0.3]};
   const asked = (query.get('eye') || '').split(',').map(Number);
@@ -378,7 +434,7 @@ async function makeView() {
   const pace = {seen: 0, n: 0, sum: 0, done: query.get('fine') === '1'};
   function ease(now) {
     const gap = now - pace.seen; pace.seen = now;
-    if (pace.done || !state.playing || gap > 1500) return;             // a longer gap is a pause, not a slow picture
+    if (pace.done || !running() || gap > 1500) return;             // a longer gap is a pause, not a slow picture
     pace.sum += gap;
     if (++pace.n < 30) return;
     pace.done = true;
@@ -394,14 +450,15 @@ async function makeView() {
   function draw(P, K, dt, now) {
     const stage = state.road === 'stage', mag = state.shake;
     const ref = stage ? stageRef[clamp(Math.round(P.t * RATE), 0, film.n - 1)] : 0;
-    lookY += ((stage ? 0 : P.z) - lookY) * Math.min(1, dt ? dt * 2.5 : 1);
+    if (!probe) lookY += ((stage ? 0 : P.z) - lookY) * Math.min(1, dt ? dt * 2.5 : 1);
     place(car, P, ref); riders(head, mount, P, mag);
     ghost.visible = !!K;
     if (K) { place(ghost, K, ref); riders(ghostHead, ghostMount, K, mag); }
     spinAngle += Math.min(P.v / R_TYRE, 11 / state.rate) * dt;        // no faster than the eye can count the spokes
+    const spin = probe ? spinAngle + (P.s - sample(endTime(), EDGE).s) / R_TYRE : spinAngle;
     for (let i = 0; i < 4; i++) {
       const c = corners[i];
-      seat(c, P['q' + i]); c.spin.rotation.y = spinAngle;
+      seat(c, P['q' + i]); c.spin.rotation.y = spin;
       if (K) c.tyre.position.set(c.x, HY, R_TYRE + K['q' + i]);
     }
     // the ground around the car
@@ -434,7 +491,9 @@ async function makeView() {
     cam.position.set(tx + Math.cos(ca) * Math.cos(ce) * dist, ty + lookY + Math.sin(ce) * dist, tz - Math.sin(ca) * Math.cos(ce) * dist);
     cam.lookAt(tx, ty + lookY, tz);
     sun.target.position.set(0, lookY, 0); sun.position.set(2, 9 + lookY, -3.4);
+    markRoad(); illuminate(probe?.row ?? -1);
     renderer.render(scene, cam);
+    locate();
     ease(now);
   }
   const go = name => {
@@ -455,7 +514,9 @@ const ROWS = [
 const scopeEl = $('.scope-view'), sctx = scopeEl.getContext('2d'), SPAN = 2;
 const INK = '#101210', MUTED = '#686e6b', LINE = '#5a9100', KEPT_LINE = '#8a9491', RULE = 'rgba(7,103,95,.22)', HAIR = 'rgba(7,103,95,.12)', PAPER = '#fdfdfd';
 const SANS = '"OpenAI Sans","DM Sans",sans-serif', MONO = '"Geist Mono",ui-monospace,monospace';
-let scopeW = 0, scopeH = 0, hoverX = null, dirty = true;
+let scopeW = 0, scopeH = 0, dirty = true, probe = null;
+const running = () => state.playing && !probe;
+const endTime = () => state.road === 'stage' ? state.t : Math.max(rec.t0, state.t - 1 / 24);
 const calm = () => { for (const r of ROWS) r.half = r.step * 2; };
 calm();
 function fitScope() {
@@ -464,8 +525,109 @@ function fitScope() {
   scopeW = w; scopeH = h; scopeEl.width = Math.round(w * d); scopeEl.height = Math.round(h * d); sctx.setTransform(d, 0, 0, d, 0, 0);
 }
 new ResizeObserver(() => { fitScope(); dirty = true; }).observe(scopeEl);
-scopeEl.addEventListener('pointermove', e => { hoverX = e.clientX - scopeEl.getBoundingClientRect().left; dirty = true; });
-for (const n of ['pointerleave', 'pointercancel']) scopeEl.addEventListener(n, () => { hoverX = null; dirty = true; });
+// Hover previews a moment. Click or tap to keep it while looking around the car.
+// The running clock and its two-second window stay put until the reader releases it.
+const locator = document.createElement('span'), meter = document.createElement('span');
+locator.className = 'probe-spot'; meter.className = 'label probe-meter';
+locator.hidden = meter.hidden = true;
+for (const el of [locator, meter]) { el.setAttribute('aria-hidden','true'); stageEl.append(el); }
+const tools = document.createElement('figcaption'), hint = document.createElement('span'), release = document.createElement('button');
+tools.className = 'probe-tools'; hint.id = 'probe-help'; release.type = 'button'; release.hidden = true;
+tools.append(hint, release); scopeEl.after(tools);
+scopeEl.tabIndex = 0; scopeEl.setAttribute('role', 'slider'); scopeEl.setAttribute('aria-describedby', hint.id);
+scopeEl.setAttribute('aria-valuemin','0'); scopeEl.setAttribute('aria-valuemax', String(SPAN * RATE));
+scopeEl.setAttribute('aria-valuenow', String(SPAN * RATE));
+function labelProbe() {
+  const cn = zh();
+  scopeEl.setAttribute('aria-label', cn ? '查看底盘记录。上下选择曲线，左右逐点查看，回车固定，Esc 退出。'
+    : 'Inspect chassis records. Up and down select a trace, left and right step through samples, Enter pins, Escape exits.');
+  const pinned = !!probe?.pinned;
+  release.hidden = !pinned;
+  release.textContent = cn ? '取消固定' : 'Unpin';
+  hint.textContent = pinned ? (cn ? '已固定 · 拖动曲线逐点查看' : 'Pinned · drag to scrub')
+    : (cn ? '在曲线上移动查看底盘，点按固定' : 'Move along a trace to inspect the car. Tap to pin.');
+  tools.classList.toggle('is-pinned', pinned);
+  if (!probe) {
+    scopeEl.removeAttribute('aria-valuetext');
+    scopeEl.setAttribute('aria-valuenow', String(SPAN * RATE));
+  }
+}
+function selectProbe(row, t, pinned = false, keyboard = false) {
+  if (!rec.n || (state.road === 'stage' && !film)) return;
+  const end = endTime(), lo = Math.max(rec.t0, end - SPAN);
+  const at = clamp(Math.round(t * RATE), Math.ceil(lo * RATE - 1e-6), Math.floor(end * RATE + 1e-6)) / RATE;
+  const changed = !probe || probe.pinned !== pinned;
+  if (!changed && probe.row === row && probe.t === at && probe.keyboard === keyboard) return;
+  probe = {row, t: at, pinned, keyboard}; dirty = true;
+  if (changed) { labelProbe(); playIcon(); }
+}
+function clearProbe() {
+  if (!probe) return;
+  probe = null; dirty = true;
+  meter.hidden = locator.hidden = true; stageEl.classList.remove('inspecting');
+  labelProbe(); playIcon();
+}
+function readProbe() {
+  if (!probe) return;
+  const R = ROWS[probe.row], time = probe.t.toFixed(3) + ' s';
+  const rounded = (NOW[R.key] * R.k).toFixed(R.digits), value = (+rounded === 0 ? Math.abs(rounded).toFixed(R.digits) : rounded)
+    + (R.unit === '°' ? '' : ' ') + R.unit;
+  const text = tr(R.name) + '  ·  ' + value + '  ·  ' + time;
+  if (meter.textContent !== text) meter.textContent = text;
+  meter.hidden = false; stageEl.classList.add('inspecting');
+  scopeEl.setAttribute('aria-valuenow', String(SPAN * RATE - Math.round((endTime() - probe.t) * RATE)));
+  scopeEl.setAttribute('aria-valuetext', text + (probe.pinned ? (zh() ? '，已固定' : ', pinned') : ''));
+}
+function point(e, pinned) {
+  const rect = scopeEl.getBoundingClientRect(), head = state.road === 'stage' ? 18 : 2;
+  const w = rect.width - (rect.width < 520 ? 62 : 84), h = rect.height - head - 24;
+  const row = clamp(Math.floor((e.clientY - rect.top - head) * ROWS.length / h), 0, ROWS.length - 1);
+  const frac = clamp((e.clientX - rect.left) / w, 0, 1);
+  selectProbe(row, endTime() - (1 - frac) * SPAN, pinned);
+}
+let press = null;
+scopeEl.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  press = {id: e.pointerId, x: e.clientX, y: e.clientY, was: probe, moved: false};
+  scopeEl.setPointerCapture(e.pointerId);
+});
+scopeEl.addEventListener('pointermove', e => {
+  if (!e.isPrimary) return;
+  if (press?.id === e.pointerId) {
+    if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
+    press.moved = true; point(e, true);
+  } else if (e.pointerType === 'mouse' && !probe?.pinned) point(e, false);
+});
+scopeEl.addEventListener('pointerup', e => {
+  if (press?.id !== e.pointerId) return;
+  const {was, moved} = press; press = null;
+  point(e, true);
+  if (!moved && was?.pinned && was.row === probe?.row && Math.abs(was.t - probe.t) < 0.015) clearProbe();
+});
+scopeEl.addEventListener('pointercancel', () => {
+  const was = press?.was; press = null;
+  if (was?.pinned) selectProbe(was.row, was.t, true); else clearProbe();
+});
+const leave = () => { if (!press && !probe?.pinned && !probe?.keyboard) clearProbe(); };
+scopeEl.addEventListener('pointerleave', leave);
+window.addEventListener('scroll', leave, {passive: true});
+scopeEl.addEventListener('focus', () => { if (!press && !probe && scopeEl.matches(':focus-visible')) selectProbe(0, endTime(), false, true); });
+scopeEl.addEventListener('blur', () => { if (probe?.keyboard && !probe.pinned) clearProbe(); });
+scopeEl.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const row = probe?.row ?? 0, t = probe?.t ?? endTime(), step = (e.shiftKey ? RATE / 24 : 1) / RATE;
+  const to = {ArrowUp:[row - 1, t], ArrowDown:[row + 1, t], ArrowLeft:[row, t - step], ArrowRight:[row, t + step],
+    Home:[row, endTime() - SPAN], End:[row, endTime()]};
+  if (e.key === 'Enter' || e.key === ' ') {
+    if (probe?.pinned) clearProbe(); else selectProbe(row, t, true, true);
+  } else if (Object.hasOwn(to, e.key)) {
+    const [r, at] = to[e.key]; selectProbe(clamp(r, 0, ROWS.length - 1), at, !!probe?.pinned, true);
+  } else return;
+  e.preventDefault();
+});
+window.addEventListener('keydown', e => { if (probe && e.key === 'Escape') clearProbe(); });
+release.addEventListener('click', () => { if (release.matches(':focus-visible')) scopeEl.focus({preventScroll:true}); clearProbe(); });
+labelProbe();
 const trim = (v, step) => v >= 10 || step >= 1 ? String(Math.round(v)) : v.toFixed(step < 0.2 ? 1 : 2).replace(/\.?0+$/, '');
 /** One row's two lines between records iA and iB: the kept poses joined by straight lines, and over them every record. */
 function strokes(c, a, key, X, Y, tStart, lo, iA, iB) {
@@ -477,6 +639,7 @@ function strokes(c, a, key, X, Y, tStart, lo, iA, iB) {
     c.stroke();
     if (state.keys <= 60) { c.fillStyle = KEPT_LINE; for (let k = kA; k <= kB; k++) { sample(k / state.keys, KA); c.beginPath(); c.arc(X(k / state.keys), Y(KA[key]), state.keys === 24 ? 3 : 2, 0, 6.2832); c.fill(); } }
   }
+  if (probe && ROWS[probe.row].key === key) c.lineWidth = 2.7;
   c.strokeStyle = LINE; c.beginPath();
   for (let i = iA; i <= iB; i++) { const x = X(rec.t0 + i / RATE), y = Y(a[i % CAP]); i === iA ? c.moveTo(x, y) : c.lineTo(x, y); }
   c.stroke();
@@ -495,8 +658,7 @@ function drawScope(tEnd) {
   };
   const label = `500 ${small ? 11 : 12.5}px ${SANS}`, tiny = `500 ${small ? 10 : 11}px ${MONO}`;
   c.clearRect(0, 0, W, H); c.textBaseline = 'alphabetic';
-  const hover = hoverX !== null && hoverX >= x0 && hoverX <= x1 && rec.n > 1 ? clamp(tStart + (hoverX - x0) / (x1 - x0) * SPAN, rec.t0, tEnd) : null;
-  if (hover !== null) sample(hover, HOVER);
+  const hover = probe?.t ?? null;
   // film frames along the foot: twenty records to each, a longer tick and the time every half second
   c.strokeStyle = RULE; c.lineWidth = 1; c.beginPath();
   for (let f = Math.ceil(tStart * 24 - 1e-6); f <= tEnd * 24 + 1e-6; f++) {
@@ -518,32 +680,34 @@ function drawScope(tEnd) {
   }
   for (let r = 0; r < rows; r++) {
     const R = ROWS[r], top = head + r * rh, mid = top + rh * 0.65, amp = rh * 0.27, a = rec[R.key];
+    if (probe?.row === r) { c.fillStyle = 'rgba(118,185,0,.10)'; c.fillRect(0,top + 1,W,rh - 1); }
     // the range follows the largest swing in view, in whole steps: out at once, back slowly
     let peak = 0; for (let i = iA; i <= iB; i++) { const v = Math.abs(a[i % CAP]) * R.k; if (v > peak) peak = v; }
     const want = Math.max(R.step * 2, Math.ceil(peak * 1.05 / R.step) * R.step);
-    if (want > R.half) R.half = want; else if (want < R.half * 0.5) R.half = Math.max(want, R.half - R.step * 0.25);
+    if (want > R.half) R.half = want; else if (!probe && want < R.half * 0.5) R.half = Math.max(want, R.half - R.step * 0.25);
     const Y = v => mid - clamp(v * R.k / R.half, -1.25, 1.25) * amp;
     c.lineWidth = 1;
     if (r || stage) { c.strokeStyle = RULE; c.beginPath(); c.moveTo(0, Math.round(top) + 0.5); c.lineTo(W, Math.round(top) + 0.5); c.stroke(); }
     c.strokeStyle = HAIR; c.beginPath(); c.moveTo(x0, Math.round(mid) + 0.5); c.lineTo(x1, Math.round(mid) + 0.5); c.stroke();
     if (iB > iA) {
       c.save(); c.beginPath(); c.rect(x0, top + 1, x1 - x0, rh - 1); c.clip();
+      if (probe && r !== probe.row) c.globalAlpha = 0.48;
       strokes(c, a, R.key, X, Y, tStart, lo, iA, iB);
-      if (hover !== null) { c.fillStyle = LINE; c.strokeStyle = PAPER; c.lineWidth = 2; c.beginPath(); c.arc(X(hover), Y(HOVER[R.key]), 4.5, 0, 6.2832); c.fill(); c.stroke(); }
+      if (hover !== null) { c.fillStyle = LINE; c.strokeStyle = PAPER; c.lineWidth = 2; c.beginPath(); c.arc(X(hover), Y(NOW[R.key]), 4.5, 0, 6.2832); c.fill(); c.stroke(); }
       c.restore();
     }
     const name = tr(R.name);
     text(name, x0, top + (small ? 14 : 16), label, INK, 'left', true);
     c.font = label;
     text('±' + trim(R.half, R.step) + ' ' + R.unit, x0 + c.measureText(name).width + 9, top + (small ? 14 : 16), tiny, MUTED, 'left', true);
-    const v = (hover !== null ? HOVER[R.key] : rec.n ? a[(rec.n - 1) % CAP] : 0) * R.k, shown = Math.abs(v).toFixed(R.digits);
+    const v = NOW[R.key] * R.k, shown = Math.abs(v).toFixed(R.digits);
     text((v < 0 && +shown ? '−' : '') + shown, W - (small ? 17 : 24), mid + 5, `650 ${small ? 13 : 15}px ${MONO}`, INK, 'right');
     text(R.unit, W - (small ? 14 : 20), mid + 5, tiny, MUTED);
   }
   if (hover !== null) {
     const x = Math.round(X(hover)) + 0.5, right = x > x1 - 70;
     c.strokeStyle = MUTED; c.lineWidth = 1; c.beginPath(); c.moveTo(x, head); c.lineTo(x, H - foot); c.stroke();
-    text(HOVER.t.toFixed(3) + ' s', x + (right ? -6 : 6), H - foot - 5, tiny, INK, right ? 'right' : 'left', true);
+    text(hover.toFixed(3) + ' s', x + (right ? -6 : 6), H - foot - 5, tiny, INK, right ? 'right' : 'left', true);
   }
 }
 
@@ -568,6 +732,10 @@ function drawMini(tEnd) {
   c.clearRect(0, 0, W, H); c.textBaseline = 'alphabetic'; c.lineWidth = 1;
   c.strokeStyle = HAIR; c.beginPath(); c.moveTo(x0, Math.round(mid) + 0.5); c.lineTo(x1, Math.round(mid) + 0.5); c.stroke();
   if (iB > iA) { c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, H); c.clip(); strokes(c, a, R.key, X, Y, tStart, lo, iA, iB); c.restore(); }
+  if (probe) {
+    c.fillStyle = LINE; c.strokeStyle = PAPER; c.lineWidth = 2; c.beginPath();
+    c.arc(X(probe.t), Y(NOW[R.key]), 4.5, 0, 6.2832); c.fill(); c.stroke();
+  }
   const label = `500 11px ${SANS}`, tiny = `500 10px ${MONO}`;
   const text = (s, x, font, color, align = 'left', y = 11) => {
     c.font = font; c.textAlign = align; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = PAPER; c.strokeText(s, x, y); c.fillStyle = color; c.fillText(s, x, y);
@@ -575,7 +743,7 @@ function drawMini(tEnd) {
   const name = tr(R.name);
   text(name, x0, label, INK);
   text('±' + trim(R.half, R.step) + ' ' + R.unit, x0 + c.measureText(name).width + 8, tiny, MUTED);
-  const v = (rec.n ? a[(rec.n - 1) % CAP] : 0) * R.k, shown = Math.abs(v).toFixed(R.digits);
+  const v = NOW[R.key] * R.k, shown = Math.abs(v).toFixed(R.digits);
   text((v < 0 && +shown ? '−' : '') + shown, W - 17, `650 13px ${MONO}`, INK, 'right', mid + 5);
   text(R.unit, W - 14, tiny, MUTED, 'left', mid + 5);
 }
@@ -621,22 +789,59 @@ function chips(name, value, set) {
   }
 }
 function markView(name) { for (const b of root.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === name)); }
-chips('road', state.road, v => { state.road = v; state.kmh = ROADS[v].kmh || 0; state.t = 0; calm(); startRoad(); });
+// A small shared clock for the illustrated sample and pothole experiments.
+let sentAt = -Infinity, sent = '';
+function publish(now = performance.now(), force = false) {
+  if (!force && now - sentAt < 1000 / 30) return;
+  const road = state.road, t = probe?.t ?? endTime();
+  const kmh = road === 'stage' && film ? film.ch.speed[clamp(Math.round(t * RATE), 0, film.n - 1)] * 3.6 : state.kmh;
+  const detail = {road, kmh, t, playing: running(), focus: probe ? ROWS[probe.row].key : null, pinned: !!probe?.pinned};
+  const key = JSON.stringify(detail);
+  if (key === sent) return;
+  sent = key; sentAt = now;
+  window.dispatchEvent(new CustomEvent('rally:ride', {detail}));
+}
+function pickRoad(road, t = 0) {
+  clearProbe(); state.road = road; state.kmh = ROADS[road].kmh || 0; state.t = t;
+  calm(); startRoad(); dirty = true; publish(undefined, true);
+}
+chips('road', state.road, v => pickRoad(v));
 chips('keys', state.keys, v => { state.keys = +v; });
 chips('view', state.view, v => { state.view = v; view?.go(v); });
-el.speed.addEventListener('input', () => { if (state.road === 'stage') return; state.kmh = +el.speed.value; vCar = state.kmh / 3.6; describe(); });
+el.speed.addEventListener('input', () => { if (state.road === 'stage') return; state.kmh = +el.speed.value; vCar = state.kmh / 3.6; describe(); dirty = true; publish(undefined, true); });
 el.shake.checked = state.shake === 8;
 el.shake.addEventListener('change', () => { state.shake = el.shake.checked ? 8 : 1; describe(); dirty = true; });
 el.rate.addEventListener('click', () => { state.rate = state.rate === 1 ? 0.25 : state.rate === 0.25 ? 0.05 : 1; describe(); });
-function setPlaying(on) {
-  state.playing = on;
+function playIcon() {
+  const on = running();
   el.play.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#${on ? 'pause' : 'play'}"/></svg>`;
   el.play.title = on ? 'Pause' : 'Run'; el.play.setAttribute('aria-label', el.play.title);
 }
-el.play.addEventListener('click', () => setPlaying(!state.playing));
-el.seek.addEventListener('input', () => { if (state.road !== 'stage' || !film) return; state.t = el.seek.valueAsNumber / 24; calm(); startRoad(); dirty = true; });
-setPlaying(state.playing); describe();
-onLang(() => { dirty = true; });              // the scope's names are drawn, not written
+function setPlaying(on) {
+  clearProbe(); state.playing = on; playIcon(); dirty = true; last = performance.now();
+}
+el.play.addEventListener('click', () => {
+  if (probe && state.road === 'stage') { state.t = probe.t; startRoad(); }
+  setPlaying(!running());
+});
+el.seek.addEventListener('input', () => {
+  if (state.road !== 'stage' || !film) return;
+  clearProbe(); state.t = el.seek.valueAsNumber / 24; calm(); startRoad(); dirty = true;
+});
+window.addEventListener('rally:seek', e => {
+  if (!Number.isFinite(e.detail?.t) || root.classList.contains('no-film')) return;
+  begin(); setPlaying(false);
+  for (const b of root.querySelectorAll('[data-road]')) b.setAttribute('aria-pressed', String(b.dataset.road === 'stage'));
+  pickRoad('stage', clamp(e.detail.t, 0, 40)); describe();
+});
+window.addEventListener('rally:test-speed', e => {
+  if (state.road !== 'potholes' || !Number.isFinite(e.detail?.kmh)) return;
+  const speed = clamp(Math.round(e.detail.kmh), 40, 125);
+  if (speed === state.kmh) return;
+  el.speed.value = speed; el.speed.dispatchEvent(new Event('input'));
+});
+playIcon(); describe();
+onLang(() => { labelProbe(); dirty = true; });
 
 let last = 0;
 const shown = {};
@@ -649,16 +854,18 @@ function tick(now) {
   if (stage && !film) return;
   if (!rec.n) startRoad();
   if (view?.busy()) dirty = true;
-  if (state.playing) advance(dt * state.rate); else if (!dirty) return;
+  const active = running(), changed = dirty;
+  if (active) advance(dt * state.rate); else if (!dirty) return;
   dirty = false;
-  const td = Math.max(rec.t0, state.t - 1 / 24);                      // one film frame back, so the kept poses have both their ends
+  const end = endTime(), td = probe?.t ?? end;
   sample(td, NOW);
   const K = state.keys < RATE && td - 1 / state.keys >= rec.t0 ? kept(td, state.keys, KEPT) : null;
-  view?.draw(NOW, K, state.playing ? dt * state.rate : 0, now);
-  drawScope(td); drawMini(td);
+  view?.draw(NOW, K, active ? dt * state.rate : 0, now);
+  drawScope(end); drawMini(end); readProbe();
+  publish(now, changed && !active);
   // the rail
   put(el.kmh, 'kmh', String(Math.round(NOW.v * 3.6)));
-  put(el.records, 'records', (stage ? Math.round(td * RATE) : rec.n).toLocaleString('en-US'));
+  put(el.records, 'records', (stage ? Math.round(td * RATE) : Math.round((td - rec.t0) * RATE) + 1).toLocaleString('en-US'));
   put(el.clock, 'clock', td.toFixed(2).padStart(5, '0'));
   const part = stage ? td / 40 : (NOW.s % roadNow.L) / roadNow.L;
   el.travel.style.transform = `translate3d(${100 * part}%,0,0)`; el.distance.style.transform = `scaleX(${part})`;
@@ -672,7 +879,7 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
-// Fetch the record and the picture when the chapter comes into view, or once the first screen has had its turn.
+// Only initialise the 3D view when it enters the viewport or a sample is sent here.
 let started = false;
 function begin() {
   if (started) return;
@@ -691,6 +898,4 @@ new IntersectionObserver(([e]) => {
   state.visible = e.isIntersecting; dirty = true; last = performance.now();
   if (e.isIntersecting) begin();
 }).observe(root);
-const later = () => setTimeout(begin, 3500);
-if (document.readyState === 'complete') later(); else addEventListener('load', later, {once: true});
 document.addEventListener('visibilitychange', () => { last = performance.now(); });

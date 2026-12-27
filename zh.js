@@ -6,6 +6,8 @@ export const TITLE = '雨中拉力赛 · nano-code2video';
 
 export const ZH = new Map(Object.entries({
   // ---- the first screen
+  'One frame, 20 samples': '一帧，20 个采样点',
+  'Explore this drive': '查看行车细节',
   'Comparison controls': '对比控制',
   'Sync playback': '同步播放',
   'Link dividers': '联动分隔线',
@@ -92,10 +94,6 @@ export const ZH = new Map(Object.entries({
   'Camera on its mount': '支架上的摄像机',
   'What is on the stage': '画面内容',
   'On its own': '单独看',
-  'A film goes by at 24 frames a second. This is one of them at its full 3840 × 2160, with the film’s own mesh pass under the divider, so you can tell what was built from what the light does. Pick a detail to fly in.':
-    '影片以每秒 24 帧一闪而过。这是其中一帧的完整 3840 × 2160 画面，分隔线下是影片自己的网格通道，可以分清哪些是建出来的模型，哪些是光照的效果。选择一处细节，放大查看。',
-  'The Rainy film opens with a reconstruction of OpenAI’s Voyager rally demo. Here is one moment of both at the same elapsed time, each over its own mesh pass. Both are 1920 × 1080, the size of the GPT-Ada pictures; ours is scaled down from 3840 × 2160.':
-    '雨天版影片的开头重现了 OpenAI 的 Voyager 拉力赛演示。这里是两者在同一时刻的画面，各自叠在自己的网格通道上。两边都是 1920 × 1080，即 GPT-Ada 画面的尺寸；我们的画面由 3840 × 2160 缩小而来。',
   'Modelled': '建模',
   '4 details': '4 处细节',
   'Modelled details': '建模细节',
@@ -215,8 +213,6 @@ export const ZH = new Map(Object.entries({
   'The whole drive': '整段行程',
   '960 frames, each rendered three times. Gear and speed on the rail are read from the car’s records, which the three films share.':
     '960 帧，每帧渲染了三遍。仪表条上的挡位和车速读自车辆记录，三部影片共用同一份。',
-  'Compare the same 40-second drive in rain, under cloud cover and in sunshine. All three use the same road, camera and 19,201 vehicle records. Drag the dividers to compare them, or select a single view.':
-    '同一段 40 秒的拉力赛，分别在雨天、阴天和晴天下呈现。三版共用同一条赛道、同一台相机和 19,201 条车辆记录。拖动分隔线进行对比，或单独查看一种天气。',
   'What changes with the weather': '不同天气下的变化',
   'from the film’s source': '取自影片源码',
   'Scene': '场景',
@@ -283,8 +279,6 @@ export const ZH = new Map(Object.entries({
   'wheels go light': '车轮变轻',
   'bump': '颠簸',
   'splash': '溅水',
-  'Nothing in the film moves by hand. A model of the car is stepped 480 times a second, and what the road does under a tyre travels on through the spring, the body, the driver and the camera. The same model runs here: drive it down a test road, or replay the film’s own record.':
-    '影片里没有一处运动是手调的。车辆模型每秒步进 480 次，路面在轮胎下的每一次起伏，都会经弹簧、车身、车手一路传到摄像机。这里运行的是同一个模型：让它驶过一条测试路，或回放影片自己的记录。',
   '40 s of film': '影片的 40 秒',
   'Speed': '车速',
   'as driven': '按影片车速',
@@ -321,8 +315,6 @@ export const ZH = new Map(Object.entries({
   'The ford, as filmed': '涉水处，成片画面',
   'The film’s own run of these rules: 125,692 drops landed in its 40 seconds, and the ford threw two sheets of water 0.30 s apart.':
     '影片自己按这些规则跑出的结果：40 秒里落下 125,692 滴雨，涉水处先后泼起两片水，相隔 0.30 s。',
-  'The water on the film’s windscreen is not a texture. Every drop lands, sits as a bead, runs and is cleared by the blade, each by rule, and at the ford a sheet of muddy water crosses the glass. This panel steps the same rules in your browser, over a dry frame of the film.':
-    '影片挡风玻璃上的水不是贴图。每一滴雨落下、凝成水珠、流动、被雨刮刮走，都按规则计算；到了涉水处，一片泥水漫过玻璃。这个面板在你的浏览器里步进同样的规则，叠在影片的一帧干燥画面上。',
   'Rain': '雨量',
   'Light': '小雨',
   'The film': '影片设定',

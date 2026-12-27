@@ -1,5 +1,6 @@
 // The weather panel: the film's 960 frames as they were rendered three times, Rainy, Cloudy and Sunny. One stream carries
 // the three pictures stacked, so the bands on the stage are always the same frame; two dividers cut the stage into them.
+import {mountSamples} from './samples.js?v=1';
 import {telemetry} from './ride.js';
 
 const root = document.getElementById('weather');
@@ -51,37 +52,77 @@ const initialSky = skyParam === 'dry' ? 'cloudy' : skyParam === 'rain' ? 'rainy'
 if (Object.hasOwn(VIEWS, initialSky)) [state.a, state.b] = VIEWS[initialSky];
 else if (cut0.length === 2 && cut0.every(Number.isFinite)) { state.a = clamp(cut0[0], 0, 100); state.b = clamp(cut0[1], state.a, 100); }
 
+// A single scratch layer, allocated only when a weather button is used.
+// Both sides of the soft edge are read from the same decoded video frame.
+let veil;
+function paintEdge(src, k, layer, edge, soft) {
+  if (!veil) {
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    veil = canvas.getContext('2d');
+  }
+  // The arc straightens and sharpens as a transition finishes. Push the
+  // feather past the border so that a hidden band contributes no pixels.
+  const radius = 50000 / soft;
+  const x = edge + 2.6 * soft * (2 * edge / W - 1) ** 3 - radius;
+  const mask = veil.createRadialGradient(x, H/2, radius-soft, x, H/2, radius+soft);
+  mask.addColorStop(0, '#000');
+  mask.addColorStop(1, 'rgba(0,0,0,0)');
+  veil.globalCompositeOperation = 'copy';
+  veil.fillStyle = mask;
+  veil.fillRect(0, 0, W, H);
+  veil.globalCompositeOperation = 'source-in';
+  veil.drawImage(src, 0, layer*H*k, W*k, H*k, 0, 0, W, H);
+  ctx.drawImage(veil.canvas, 0, 0);
+}
+
 // ---------------------------------------------------------------- the picture
 /** Draw the three bands from the stream's present frame, or from the still of the opening frame before there is one. */
 function paint() {
   const live = state.shown && video.readyState >= 2;
+  if (state.shown && !live) return;  // retain the current picture while seeking
   const src = live ? video : poster.complete && poster.naturalWidth ? poster : null;
   if (!src) return;
   const k = (live ? video.videoWidth : poster.naturalWidth) / W;
-  const xa = Math.round(state.a / 100 * W), xb = Math.round(state.b / 100 * W);
+  const {a, b, soft} = state;
+  const xa = Math.round(a / 100 * W), xb = Math.round(b / 100 * W);
   const band = (i, x0, x1) => { if (x1 > x0) ctx.drawImage(src, x0 * k, i * H * k, (x1 - x0) * k, H * k, x0, 0, x1 - x0, H); };
-  band(0, 0, xa); band(1, xa, xb); band(2, xb, W);
+  if (soft > 1) {
+    // Never insert the cloudy pass in a direct Rainy ↔ Sunny transition.
+    if (xb < W) band(2, 0, W);
+    if (xb === W && xa !== xb) band(1, 0, W);
+    else if (xb > xa) paintEdge(src, k, 1, xb, soft);
+    if (xa === W) band(0, 0, W);
+    else if (xa > 0) paintEdge(src, k, 0, xa, soft);
+  } else {
+    band(0, 0, xa); band(1, xa, xb); band(2, xb, W);
+  }
   if (!root.classList.contains('has-view')) root.classList.add('has-view');
 }
 
-function setCut(a, b) {
+function setCut(a, b, soft = 0) {
+  state.soft = soft;
+  el.stage.style.setProperty('--edge-alpha', String(Math.max(0, 1-soft/22)));
   state.a = clamp(a, 0, 100); state.b = clamp(b, state.a, 100);
   el.stage.style.setProperty('--a', state.a + '%'); el.stage.style.setProperty('--b', state.b + '%');
   el.edges[0].value = state.a; el.edges[1].value = state.b;
   el.edges[0].setAttribute('aria-valuetext', `Rainy fills ${Math.round(state.a)} percent of the picture from the left`);
   el.edges[1].setAttribute('aria-valuetext', `Sunny fills ${Math.round(100 - state.b)} percent of the picture from the right`);
-  paint(); named();
+  paint(); named(); samples.cut();
 }
 
 /** Carry both dividers to a place. A hand on the picture stops it. */
 let gliding = 0;
+function cancelGlide() { ++gliding; }
 function glide(to) {
   const from = [state.a, state.b], t0 = performance.now(), mine = ++gliding;
-  if (reduce.matches) { setCut(to[0], to[1]); return; }
+  const previous = state.soft || 0;
+  if (reduce.matches || from.every((x,i) => Math.abs(x-to[i]) < .1)) { setCut(...to); return; }
   const step = now => {
     if (mine !== gliding) return;
-    const k = Math.min(1, (now - t0) / GLIDE), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2;
-    setCut(from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e);
+    const k = reduce.matches ? 1 : clamp((now - t0) / GLIDE,0,1), e = k*k*(3-2*k);
+    const soft = k === 1 ? 0 : Math.max(to === VIEWS.all ? 0 : 64*Math.sin(Math.PI*k), previous*(1-k));
+    setCut(from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e, soft);
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -112,6 +153,7 @@ function rail() {
   put(el.clock, ((n - 1) / FPS).toFixed(2).padStart(5, '0'));
   el.travel.style.transform = `translate3d(${100 * part}%,0,0)`; el.distance.style.transform = `scaleX(${part})`;
   if (!scrubbing) el.seek.value = n;
+  samples.frame(n);
   if (state.ride) {
     const i = Math.min(state.ride.n - 1, (n - 1) * RATE / FPS);
     put(el.gear, String(Math.round(state.ride.gear[i]))); put(el.kmh, String(Math.round(state.ride.speed[i] * 3.6)));
@@ -174,8 +216,9 @@ function begin() {
   fetch('media/data/telemetry.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(buffer => {
     const {head, ch} = telemetry(buffer);
     state.ride = {n: head.n, gear: ch.gear, speed: ch.speed};
+    samples.data(ch);
     root.classList.add('has-ride'); rail();
-  }).catch(() => {});
+  }).catch(() => samples.data(null));
 }
 
 // ---------------------------------------------------------------- the controls
@@ -230,19 +273,37 @@ function wire() {
     // two dividers in one place: the one that would open Cloudy between them
     if (Math.abs(state.a - state.b) < 0.6) drag = state.a > 99 ? 'a' : state.a < 1 ? 'b' : x < state.a ? 'a' : 'b';
     else drag = Math.abs(x - state.a) <= Math.abs(x - state.b) ? 'a' : 'b';
-    gliding++; move(x);
+    cancelGlide(); move(x);
     try { el.stage.setPointerCapture(e.pointerId); } catch { /* a pointer that is already gone */ }
   });
   el.stage.addEventListener('pointermove', e => { if (drag) move(where(e)); });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) el.stage.addEventListener(type, () => { drag = null; });
   el.stage.addEventListener('dblclick', e => { if (!e.target.closest('button')) glide(VIEWS.all); });
-  el.edges[0].addEventListener('input', () => { gliding++; const v = +el.edges[0].value; setCut(v, Math.max(state.b, v)); });
-  el.edges[1].addEventListener('input', () => { gliding++; const v = +el.edges[1].value; setCut(Math.min(state.a, v), v); });
+  el.edges[0].addEventListener('input', () => { cancelGlide(); const v = +el.edges[0].value; setCut(v, Math.max(state.b, v)); });
+  el.edges[1].addEventListener('input', () => { cancelGlide(); const v = +el.edges[1].value; setCut(Math.min(state.a, v), v); });
   button();
 }
 
+const samples = mountSamples({
+  root, video, frame: () => state.frame, rain: () => state.a > 0.6,
+  showRain() { cancelGlide(); setCut(...VIEWS.rainy); },
+  jump(n) {
+    state.wanted = false;
+    video.pause();
+    state.place = null; card();
+    if (n !== state.frame) seekTo(n);
+  },
+  slow(on) {
+    if (!on && state.rate !== 0.1) return;
+    state.rate = on ? 0.1 : 1;
+    video.defaultPlaybackRate = video.playbackRate = state.rate;
+    el.rate.textContent = state.rate.toFixed(2) + '×';
+    if (on) { state.wanted = true; sync(); }
+  },
+});
 wire();
 setCut(state.a, state.b);
+samples.followHash();
 card(); rail();
 new IntersectionObserver(([e]) => {
   state.seen = e.isIntersecting;

@@ -1,0 +1,84 @@
+/* Four small optical studies on the same paper as the rain lab. */
+#drop-study {
+  order: 5;
+  min-width: 0;
+  container-type: inline-size;
+  margin-top: clamp(16px, 2.7svh, 28px);
+}
+#drop-study:empty { display: none }
+#drop-study .ds-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(15px, 3.4cqi, 19px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+#drop-study .ds-head::before {
+  content: "";
+  flex: 1;
+  order: 1;
+  height: 1px;
+  background: var(--rule);
+}
+#drop-study .ds-transport {
+  order: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid #9eadaa;
+  border-radius: 50%;
+}
+#drop-study .ds-transport svg { width: 18px; height: 18px; fill: currentColor }
+#drop-study .ds-stages {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: clamp(4px, 1.4cqi, 14px);
+  margin-top: 4px;
+}
+#drop-study .ds-stage {
+  position: relative;
+  padding-bottom: .55em;
+  font-size: clamp(12px, 2.8cqi, 16px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  background: linear-gradient(var(--rule),var(--rule)) bottom / 100% 1px no-repeat;
+  color: var(--body);
+}
+#drop-study .ds-stage svg {
+  width: 100%;
+  display: block;
+  margin: 0 auto .25em;
+  max-height: 134px;
+}
+#drop-study .ds-stage[aria-pressed=true] {
+  color: var(--ink);
+  background: linear-gradient(var(--key),var(--key)) bottom / 100% 3px no-repeat;
+}
+#drop-study .ds-stage:focus-visible, #drop-study .ds-transport:focus-visible {
+  outline: 2px solid #527f05;
+  outline-offset: 2px;
+}
+@media (hover:hover) {
+  #drop-study .ds-stage:hover { background-color: #76b9000c; color: #426800 }
+  #drop-study .ds-transport:hover { background: #eff7e5; border-color: #76b900 }
+}
+#drop-study .ds-copy {
+  color: var(--body);
+  font-size: clamp(13px, 3.5cqi, 15.5px);
+  line-height: 1.45;
+  /* Reserve the longest translation. Changing steps must not shift the chapter below. */
+  display: grid;
+  margin-top: clamp(7px, 1.15svh, 11px);
+}
+#drop-study .ds-copy span { grid-area: 1/1; visibility: hidden }
+#drop-study .ds-copy span[aria-hidden=false] { visibility: visible }
+#drop-study .ds-defs { position: absolute; width: 0; height: 0; overflow: hidden }
+@media (orientation:portrait) and (max-width:635px) {
+  #drop-study { margin-inline: var(--inset, 0px) }
+}

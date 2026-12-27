@@ -17,15 +17,21 @@
   <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=left3">
   <link rel="stylesheet" href="more.css?v=10">
+  <link rel="stylesheet" href="hero-controls.css?v=1">
+  <link rel="stylesheet" href="studies.css?v=1">
+  <link rel="stylesheet" href="ride-focus.css?v=1">
+  <link rel="stylesheet" href="droplet.css?v=1">
   <script defer src="instruments.js"></script>
-  <script type="module" src="i18n.js?v=2"></script>
-  <script defer src="rally.js?v=grid1"></script>
+  <script type="module" src="i18n.js?v=3"></script>
+  <script defer src="rally.js?v=intro2"></script>
   <script type="module" src="stage.js?v=1"></script>
-  <script type="module" src="look.js?v=4"></script>
+  <script type="module" src="look.js?v=5"></script>
   <script type="module" src="pair.js?v=3"></script>
-  <script type="module" src="sky.js?v=3"></script>
-  <script type="module" src="lab.js?v=6"></script>
-  <script type="module" src="rain.js?v=3"></script>
+  <script type="module" src="sky.js?v=4"></script>
+  <script type="module" src="studies.js?v=1"></script>
+  <script type="module" src="lab.js?v=7"></script>
+  <script type="module" src="rain.js?v=4"></script>
+  <script type="module" src="droplet.js?v=1"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -280,8 +286,8 @@
             <button type="button" data-mode="solo" aria-pressed="true">On its own</button>
             <button type="button" data-mode="beside" aria-pressed="false">Beside GPT-Ada</button>
           </div>
-          <p class="only-solo">A film goes by at 24 frames a second. This is one of them at its full 3840 × 2160, with the film’s own mesh pass under the divider, so you can tell what was built from what the light does. Pick a detail to fly in.</p>
-          <p class="only-beside">The Rainy film opens with a reconstruction of OpenAI’s Voyager rally demo. Here is one moment of both at the same elapsed time, each over its own mesh pass. Both are 1920 × 1080, the size of the GPT-Ada pictures; ours is scaled down from 3840 × 2160.</p>
+          <p class="only-solo" data-zh="影片以每秒 24 帧一闪而过。这是其中一帧的完整 3840 × 2160 画面，分隔线下是&lt;strong class=&quot;key-phrase&quot;&gt;影片自己的网格通道&lt;/strong&gt;，可以分清哪些是建出来的模型，哪些是光照的效果。选择一处细节，放大查看。">A film goes by at 24 frames a second. This is one of them at its full 3840 × 2160, with <strong class="key-phrase">the film’s own mesh pass</strong> under the divider, so you can tell what was built from what the light does. Pick a detail to fly in.</p>
+          <p class="only-beside" data-zh="雨天版影片的开头重现了 OpenAI 的 Voyager 拉力赛演示。这里是两者&lt;strong class=&quot;key-phrase&quot;&gt;在同一时刻&lt;/strong&gt;的画面，各自叠在自己的网格通道上。两边都是 1920 × 1080，即 GPT-Ada 画面的尺寸；我们的画面由 3840 × 2160 缩小而来。">The Rainy film opens with a reconstruction of OpenAI’s Voyager rally demo. Here is one moment of both <strong class="key-phrase">at the same elapsed time</strong>, each over its own mesh pass. Both are 1920 × 1080, the size of the GPT-Ada pictures; ours is scaled down from 3840 × 2160.</p>
         </div>
         <div class="knobs look-knobs">
           <div class="knob">
@@ -326,6 +332,7 @@
       </div>
     </section>
     <section class="chapter lab sky is-stage" id="weather" aria-labelledby="weather-title">
+      <span id="samples" class="anchor" aria-hidden="true"></span>
       <div class="bench">
         <figure class="rig">
           <figcaption>
@@ -368,7 +375,7 @@
             <button id="sky-rate" class="rate" type="button" title="Slow the film down">1.00×</button>
           </div>
         </figure>
-        <div class="knobs">
+        <div class="knobs weather-stops">
           <div class="knob">
             <h3>Stop at <span>4 places</span></h3>
             <div class="chips" role="group" aria-label="Places in the film" data-dock>
@@ -383,13 +390,19 @@
             <p class="hint" id="sky-text" aria-live="polite">In the rain, trees reflect in the wet bend. Under cloud cover the asphalt looks matte. In sunshine, shadows stretch across the road.</p>
           </div>
         </div>
+        <div id="sample-trace" hidden></div>
       </div>
       <div class="lede">
         <div class="words">
           <h2 class="title" id="weather-title" data-zh="同一段路，三种&lt;em&gt;天气&lt;/em&gt;">One drive, three <em>skies</em></h2>
-          <p>Compare the same 40-second drive in rain, under cloud cover and in sunshine. All three use the same road, camera and 19,201 vehicle records. Drag the dividers to compare them, or select a single view.</p>
+          <div class="chips study-modes" role="group" aria-label="Explore this drive">
+            <button type="button" id="show-weather" aria-pressed="true" aria-controls="weather-facts">Weather</button>
+            <button type="button" id="show-samples" aria-pressed="false" aria-controls="sample-meter sample-trace">One frame, 20 samples</button>
+          </div>
+          <p class="weather-copy" data-zh="同一段 40 秒的拉力赛，分别在雨天、阴天和晴天下呈现。三版共用同一条赛道、同一台相机和 &lt;strong class=&quot;key-phrase&quot;&gt;19,201 条车辆记录&lt;/strong&gt;。拖动分隔线进行对比，或单独查看一种天气。">Compare the same 40-second drive in rain, under cloud cover and in sunshine. All three use the same road, camera and <strong class="key-phrase">19,201 vehicle records</strong>. Drag the dividers to compare them, or select a single view.</p>
         </div>
-        <figure class="reel sky-facts">
+        <div id="sample-meter" hidden></div>
+        <figure class="reel sky-facts" id="weather-facts">
           <div class="knob"><h3>What changes with the weather <span>from the film’s source</span></h3></div>
           <table>
             <thead><tr><td></td><th scope="col">Rainy</th><th scope="col">Cloudy</th><th scope="col">Sunny</th></tr></thead>
@@ -450,11 +463,12 @@
           </div>
           <canvas class="scope-view" role="img" aria-label="Five traces over the last two seconds: the road under the front-left tyre, the front-left suspension, the seat, the driver’s helmet and the camera on its mount."></canvas>
         </figure>
+        <div id="pothole-study"></div>
       </div>
       <div class="lede">
         <div class="words">
           <h2 class="title" id="physics-title" data-zh="用 &lt;em&gt;480 Hz&lt;/em&gt; 模拟车身颠簸">Every bump, <em>480</em> times a second</h2>
-          <p>Nothing in the film moves by hand. A model of the car is stepped 480 times a second, and what the road does under a tyre travels on through the spring, the body, the driver and the camera. The same model runs here: drive it down a test road, or replay the film’s own record.</p>
+          <p data-zh="影片里没有一处运动是手调的。车辆模型每秒步进 480 次，路面在轮胎下的每一次起伏，都会经弹簧、车身、车手一路传到摄像机。&lt;strong class=&quot;key-phrase&quot;&gt;这里运行的是同一个模型&lt;/strong&gt;：让它驶过一条测试路，或回放影片自己的记录。">Nothing in the film moves by hand. A model of the car is stepped 480 times a second, and what the road does under a tyre travels on through the spring, the body, the driver and the camera. <strong class="key-phrase">The same model runs here</strong>: drive it down a test road, or replay the film’s own record.</p>
         </div>
         <div class="knobs">
           <div class="knob">
@@ -530,11 +544,12 @@
           </div>
           <figcaption class="hint">The film’s own run of these rules: 125,692 drops landed in its 40 seconds, and the ford threw two sheets of water 0.30 s apart.</figcaption>
         </figure>
+        <div id="drop-study"></div>
       </div>
       <div class="lede">
         <div class="words">
           <h2 class="title" id="rain-title" data-zh="&lt;em&gt;逐滴&lt;/em&gt;模拟玻璃上的雨水">Rain, one <em>drop</em> at a time</h2>
-          <p>The water on the film’s windscreen is not a texture. Every drop lands, sits as a bead, runs and is cleared by the blade, each by rule, and at the ford a sheet of muddy water crosses the glass. This panel steps the same rules in your browser, over a dry frame of the film.</p>
+          <p data-zh="影片挡风玻璃上的水不是贴图。每一滴雨落下、凝成水珠、流动、被雨刮刮走，都按规则计算；到了涉水处，一片泥水漫过玻璃。这个面板&lt;strong class=&quot;key-phrase&quot;&gt;在你的浏览器里步进同样的规则&lt;/strong&gt;，叠在影片的一帧干燥画面上。">The water on the film’s windscreen is not a texture. Every drop lands, sits as a bead, runs and is cleared by the blade, each by rule, and at the ford a sheet of muddy water crosses the glass. This panel steps <strong class="key-phrase">the same rules in your browser</strong>, over a dry frame of the film.</p>
         </div>
         <div class="knobs">
           <div class="knob">

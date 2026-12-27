@@ -2,7 +2,7 @@
 // node or a label is exchanged and nothing is rebuilt, so the players, the dividers and every panel keep their state.
 // While Chinese is shown, whatever a script writes afterwards is exchanged as it arrives. English is the default;
 // the choice is kept, and `?lang=zh-CN` opens the page in Chinese.
-import {ZH, RULES, TITLE} from './zh.js?v=2';
+import {ZH, RULES, TITLE} from './zh.js?v=3';
 
 const KEY = 'rally-lang', ATTRS = ['aria-label', 'title', 'alt', 'aria-valuetext'], WITH = ATTRS.map(a => `[${a}]`).join(',');
 const html = document.documentElement, english = document.title;

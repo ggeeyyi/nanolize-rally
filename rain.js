@@ -468,9 +468,12 @@ function begin() {
   }).catch(err => { console.error('The rain panel could not start:', err); root.classList.add('no-view'); });
 }
 new IntersectionObserver(([e]) => {
-  state.visible = e.isIntersecting; last = performance.now(); dirty = true;
-  if (e.isIntersecting) begin();
-}, { rootMargin: '300px 0px' }).observe(el.stage);
+  // Film previews below the chapter shouldn't compete with an offscreen
+  // fragment shader. Keep the last rendered surface while scrolling past.
+  state.visible = e.isIntersecting && e.intersectionRatio > 0;
+  last = performance.now(); dirty = true;
+  if (state.visible) begin();
+}, { threshold: [0, .01] }).observe(el.stage);
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
 new ResizeObserver(() => { if (state.view === 'close' && !eye.to) eye.a[2] = viewOf('close')[2]; dirty = true; }).observe(el.stage);
 

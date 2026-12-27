@@ -1,0 +1,65 @@
+/* The same sample on the chart and on the car. Keep the stage controls above both. */
+.lab-stage.inspecting .lab-source, .lab-stage .probe-meter[hidden], .probe-spot[hidden],
+.probe-tools button[hidden] { display: none; }
+.lab-stage .probe-meter {
+  pointer-events: none; font-variant-numeric: tabular-nums; white-space: normal;
+  max-width: 100%; color: #faffed; text-shadow: 0 1px 4px #041110;
+}
+.lab-stage .probe-meter::before {
+  content: ""; display: inline-block; width: .56em; height: .56em; margin-right: .55em;
+  border-radius: 50%; background: #b5ec51; vertical-align: .08em;
+}
+.probe-spot {
+  position: absolute; transform: translate(-50%,-50%); pointer-events: none;
+  width: clamp(21px,4cqw,34px); aspect-ratio: 1; border-radius: 50%;
+  box-shadow: 0 0 0 1px #06190370, inset 0 0 0 1px #06190370, 0 0 0 5px #b5ec5138;
+  border: 2px solid #d5ff87;
+}
+.scope-view:focus-visible { outline: 2px solid #588600; outline-offset: 3px; }
+.probe-tools {
+  display: flex; align-items: center; justify-content: space-between; gap: .5em;
+  min-height: 36px; margin-top: 3px; font: 450 clamp(12px,2.1cqw,14px)/1.35 var(--sans);
+  color: var(--muted); letter-spacing: -.012em;
+}
+.probe-tools.is-pinned { color: #435b24; }
+.probe-tools button {
+  font: inherit; font-weight: 550; color: #365c02; background: #76b90014;
+  border: 1px solid #76b9005e; border-radius: 100px; padding: .3em .9em;
+  white-space: nowrap; cursor: pointer; min-height: 32px;
+}
+.probe-tools button:hover, .probe-tools button:focus-visible { background: #76b90028; }
+.probe-tools { height: auto; padding-inline: 0; }
+@media (orientation:landscape) {
+  #physics .scope-view {
+    height: clamp(236px, calc(100svh - var(--view) * 9 / 16 - var(--rail) - var(--heading) - clamp(22px,4.4svh,54px) - 94px),400px);
+  }
+}
+/* A measured section through the idealised pothole, on the page's own grid. */
+#pothole-study { order: 5; min-width: 0; container-type: inline-size; }
+#pothole {
+  margin-top: clamp(18px,3svh,36px); border-top: 1px solid var(--rule); padding-top: clamp(15px,2.2svh,25px);
+  color: var(--body); font-size: clamp(13px,2.1cqi,16px); line-height: 1.48; scroll-margin-top: 1rem;
+}
+#pothole .dip-head, #pothole .dip-row>div, #pothole label {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+#pothole h3 { margin: 0; color: var(--ink); font: 475 clamp(24px,4.5cqi,35px)/1.14 "Source Serif 4",Georgia,serif; letter-spacing:-.03em; }
+#pothole em { color: var(--key); }
+#pothole .dip-speed { width: 31%; min-width: 155px; flex-shrink: 0; font-size: .92em; font-weight: 500; }
+#pothole .slider { margin: 0; }
+#pothole output, #pothole .dip-row span { font: 500 clamp(11px,1.85cqi,13.5px)/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+#pothole .dip-row { margin-top: .85em; }
+#pothole b { color: var(--ink); font-weight: 600; }
+#pothole svg { width: 100%; height: clamp(58px,9.5cqi,82px); display: block; margin-top: 4px; }
+#roadnote { margin-top: .6em; }
+#pothole .dip-caption { margin-top: .95em; font-size: .89em; color:var(--muted); }
+.dip-linked #dip-link { color: #4b7102; }
+@container (max-width: 595px) {
+  #pothole .dip-head { align-items: start; flex-direction: column; }
+  #pothole .dip-speed { width: 100%; font-size: 1em; }
+  #roadnote { margin-top: .18em; }
+}
+@media (orientation: portrait) {
+  #pothole-study { padding-inline: var(--inset,0px); }
+  #pothole { scroll-margin-top: calc(34svh + var(--rail) + 65px); }
+}

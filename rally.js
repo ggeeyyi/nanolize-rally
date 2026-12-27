@@ -31,7 +31,11 @@
   const id = name => document.getElementById(name);
   const sync=id('sync'), link=id('link-wipes'), seek=id('seek'), rate=id('rate');
   const pair=document.querySelector('.pair');
-  const quality=id('quality'), choice=new URLSearchParams(location.search).get('quality');
+  const query=new URLSearchParams(location.search);
+  const quality=id('quality'), choice=query.get('quality');
+  const startPaused=reduce.matches || query.get('play')==='0';
+  const initialSplit=57.5;
+  let offerGuide=()=>{};
   // Start with the 1080p layers, even on a 4K screen. Four 2160p streams
   // are opt-in and are not preloaded in the background.
   const defaultLevel=()=>{
@@ -164,7 +168,8 @@
         if (gen!==v.generation||err.name==='AbortError')return;
         if(err.name==='NotSupportedError'&&level!=='hd')return fallback('Decoder unavailable');
         for(const peer of targets(v)){peer.wants=false;halt(peer);}
-        if(err.name!=='NotAllowedError')v.stage.querySelector('.retry').hidden=false;
+        if(err.name==='NotAllowedError')offerGuide();
+        else v.stage.querySelector('.retry').hidden=false;
       });
     }
   }
@@ -192,9 +197,18 @@
     const picture = stage.querySelector('.picture');
     const canvas = stage.querySelector('canvas');
     const poster = picture.querySelector('img.poster');
+    // Keep the original text nodes so the language switch can translate them in place.
+    const layers=[...picture.querySelectorAll('.label')].map(label=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.className=label.className+' layer-toggle';
+      button.append(...label.childNodes);
+      label.replaceWith(button);
+      return button;
+    });
     let ctx;
     picture.insertAdjacentHTML('beforeend',
-      '<input class="divider" type="range" min="0" max="100" step="any" value="57.5" aria-orientation="horizontal">' +
+      '<input class="divider" type="range" min="0" max="100" step="any" value="'+initialSplit+'" aria-orientation="horizontal">' +
       '<div class="grip" aria-hidden="true"><div class="handle"><svg viewBox="0 0 30 16"><use href="#arrows"/></svg></div></div>');
     stage.insertAdjacentHTML('beforeend',
       '<button type="button" class="retry" hidden></button>' +
@@ -215,12 +229,12 @@
     const title = el.id==='comparison'?'nano-code2video':'GPT-Ada';
     const view={stage,video,mesh,update,load,position,draw,schedule,stop,rate:1,
                 streams:[video],generation:0,adjusted:0,strikes:0,changing:false,
-                get split(){return split}, wants:!reduce.matches, waiting:false, loaded:false, failed:false};
+                get split(){return split}, wants:!startPaused, waiting:false, loaded:false, failed:false};
     views.push(view);
     stage.addEventListener('pointerdown',()=>{if(!sync.checked)select(view)},{capture:true});
     stage.addEventListener('focusin',()=>{if(!sync.checked)select(view)});
 
-    let split=.575, cb=null, still=[];
+    let split=initialSplit/100, restore=initialSplit, cb=null, still=[];
     function freeze(){
       if(!picture.classList.contains('painted')||video.readyState<2||still.length)return;
       // Retain the two current layers while changing sources, including the live clip.
@@ -279,32 +293,54 @@
       slider.setAttribute('aria-label',title+' · Compare '+left+' and '+right);
       slider.setAttribute('aria-valuetext',percent+'% '+left+', '+(100-percent)+'% '+right);
     }
-    function position(p,mirror=false) {
+    function describeLayers() {
+      const cn=html.lang.startsWith('zh');
+      const names=cn?['网格','最终渲染']:['Mesh','Final render'];
+      layers.forEach((button,i)=>{
+        const pressed=split===(i===0?1:0);
+        const action=pressed?(cn?'恢复上次分隔位置':'Restore the previous split'):
+          (cn?'仅显示'+names[i]:'Show only '+names[i].toLowerCase());
+        button.setAttribute('aria-pressed',String(pressed));
+        button.setAttribute('aria-label',names[i]+' · '+title);
+        button.setAttribute('aria-description',action);
+        button.title=action;
+      });
+    }
+    new MutationObserver(describeLayers).observe(html,{attributes:true,attributeFilter:['lang']});
+    describeLayers();
+    layers.forEach((button,i)=>button.addEventListener('click',()=>{
+      const edge=i===0?100:0;
+      position(slider.valueAsNumber===edge?restore:edge);
+    }));
+    function position(p,mirror=false,previous=restore) {
       const next = Math.max(0,Math.min(100,p));
+      const before=split;
+      restore=next>0 && next<100 ? next : previous;
       slider.value=String(next);
       split=next/100;
       stage.style.setProperty('--split',next+'%');
       describe();
+      if(before!==split && (before===0||before===1||split===0||split===1))describeLayers();
       if (!mirror) {
         lastDivider=view;
-        if (link.checked) for (const v of views) if (v!==view) v.position(next,true);
+        if (link.checked) for (const v of views) if (v!==view) v.position(next,true,restore);
       }
     }
     slider.addEventListener('input',()=>position(slider.valueAsNumber));
-    picture.addEventListener('dblclick',()=>position(57.5));
+    picture.addEventListener('dblclick',e=>{if(!e.target.closest('button'))position(initialSplit)});
     let drag;
     const fromX = x => {
       const r=picture.getBoundingClientRect();
-      position(x<=r.left+3?0:x>=r.right-3?100:100*(x-r.left)/r.width);
+      position(x<=r.left+3?0:x>=r.right-3?100:100*(x-r.left)/r.width,false,drag.previous);
     };
     picture.addEventListener('pointerdown',e=>{
-      if (!e.isPrimary || e.button!==0) return;
+      if (!e.isPrimary || e.button!==0 || e.target.closest('button')) return;
       if (e.pointerType==='mouse') e.preventDefault();
       // A native range may jump on initial touch, even during a vertical swipe.
       // Capture on the picture instead. The real range remains keyboard accessible.
       if(e.pointerType==='mouse') slider.focus({preventScroll:true});
       picture.setPointerCapture(e.pointerId);
-      drag={id:e.pointerId, x:e.clientX, y:e.clientY, moving:e.pointerType!=='touch'};
+      drag={id:e.pointerId, x:e.clientX, y:e.clientY, previous:restore, moving:e.pointerType!=='touch'};
       if (drag.moving) fromX(e.clientX);
     });
     picture.addEventListener('pointermove',e=>{
@@ -435,7 +471,57 @@
     update();
     return view;
   }
+  // Give the two resting pictures a single, shared gesture. Never pause a
+  // running film for this cue, and never rewind a divider taken over by hand.
+  function installGuide(){
+    if(reduce.matches || !link.checked || !('IntersectionObserver' in window))return;
+    const within=new Set(), stop=new AbortController();
+    const options={signal:stop.signal,passive:true,capture:true};
+    const ready=()=>!document.hidden && within.size===views.length && link.checked &&
+      views.every(v=>!v.wants && !v.failed && v.video.paused &&
+        (v.loaded||v.stage.querySelector('.poster').naturalWidth>0));
+    let timer=0,frame=0;
+    const observer=new IntersectionObserver(entries=>{
+      for(const e of entries){
+        if(e.intersectionRatio>=.6)within.add(e.target);
+        else within.delete(e.target);
+      }
+      if((timer||frame)&&!ready())cancel();
+      else offerGuide();
+    },{threshold:.6});
+    function cancel(){
+      clearTimeout(timer);cancelAnimationFrame(frame);
+      stop.abort();observer.disconnect();offerGuide=()=>{};
+    }
+    function run(){
+      const start=performance.now();
+      function tick(now){
+        if(!ready())return cancel();
+        const t=Math.max(0,now-start);
+        const a=Math.min(1,t/700,Math.max(0,(2000-t)/700));
+        const ease=a*a*(3-2*a);
+        const next=initialSplit+(33-initialSplit)*ease;
+        if(views[0].split!==next/100)views[0].position(next);
+        if(t<2000)frame=requestAnimationFrame(tick);
+        else cancel();
+      }
+      tick(start);
+    }
+    offerGuide=()=>{
+      if(!timer && ready())timer=setTimeout(run,600);
+    };
+    for(const name of ['pointerdown','keydown','wheel','scroll','click','focusin','visibilitychange'])
+      document.addEventListener(name,cancel,options);
+    reduce.addEventListener('change',cancel,options);
+    for(const v of views){
+      observer.observe(v.stage);
+      v.video.addEventListener('playing',cancel,options);
+      v.video.addEventListener('loadeddata',offerGuide,options);
+      v.stage.querySelector('.poster').addEventListener('load',offerGuide,options);
+    }
+  }
   document.querySelectorAll('.compare').forEach(setup);
+  installGuide();
   active=views[0];
   setLabel(rate,'Playback speed');
   setLabel(seek,'Seek on the original timeline');

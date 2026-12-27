@@ -110,37 +110,52 @@ function setSplit(v) {
   el.divider.setAttribute('aria-valuetext', `Mesh on the left ${Math.round(state.split)} percent of the picture`);
 }
 
-/** Carry the divider to a place over the time of a flight. A hand on the divider stops it. */
-let gliding = 0;
-function glideSplit(to) {
-  const from = state.split, t0 = performance.now(), mine = ++gliding;
+// Keep the split still while the camera moves. Once the crop is in place, let
+// the eye settle before moving the comparison across the selected part.
+let selection = 0, gliding = 0, pause = 0, sweep = 0;
+function stopSweep() {
+  clearTimeout(pause);
+  cancelAnimationFrame(sweep);
+  return ++gliding;
+}
+function glideSplit(to, close, mine) {
+  if (mine !== gliding || document.hidden || root.classList.contains('is-beside')) return;
+  const from = state.split, duration = close ? 450 : FLIGHT;
   if (reduce.matches || Math.abs(to - from) < 0.5) { setSplit(to); return; }
+  let t0;
   const step = now => {
     if (mine !== gliding) return;
-    const k = Math.min(1, (now - t0) / FLIGHT), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2;
-    setSplit(from + (to - from) * e);
-    if (k < 1) requestAnimationFrame(step);
+    t0 ??= now;
+    const k = Math.min(1, (now - t0) / duration);
+    setSplit(k === 1 ? to : from + (to - from) * k * k * (3 - 2 * k));
+    if (k < 1) sweep = requestAnimationFrame(step);
   };
-  requestAnimationFrame(step);
+  pause = setTimeout(() => { sweep = requestAnimationFrame(step); }, close ? FLIGHT + 130 : 0);
 }
 
 function showFilm(detail) {
-  const d = detail ? DETAILS[detail] : null, id = d ? d.frame : state.frame, change = id !== state.frame || state.mode !== 'film';
+  if (state.mode === 'film' && state.detail === detail) return;
+  const d = detail ? DETAILS[detail] : null, id = d ? d.frame : state.frame;
+  const change = !frameEl(id).classList.contains('on') || state.mode !== 'film';
+  const chosen = ++selection, motion = stopSweep();
   if (state.mode === 'clay') el.clip.pause();
   state.mode = 'film'; state.detail = detail; state.frame = id;
   if (detail) state.last = detail;
   describe();
-  glideSplit(d ? d.split : SPLIT);
-  if (!change) { place(id, d && d.at, true); return; }
+  const fly = () => {
+    if (chosen !== selection) return;
+    place(id, d && d.at, true);
+    glideSplit(d ? d.split : SPLIT, !!d, motion);
+  };
+  if (!change) return fly();
   // another frame: bring it in whole, then fly
   fetchFrame(id).then(() => {
-    if (state.frame !== id || state.mode !== 'film') return;
+    if (chosen !== selection) return;
     place(id, null, false);
     for (const f of el.frames) f.classList.toggle('on', +f.dataset.frame === id);
     void frameEl(id).offsetWidth;
-    if (state.detail) requestAnimationFrame(() => {
-      if (state.mode === 'film' && DETAILS[state.detail]?.frame === id) place(id, DETAILS[state.detail].at, true);
-    });
+    if (d && !reduce.matches) requestAnimationFrame(fly);
+    else fly();
   });
 }
 
@@ -155,6 +170,8 @@ function sync() {
   if (state.wanted && state.seen && !document.hidden) el.clip.play().catch(() => {}); else el.clip.pause();
 }
 function showClay(id) {
+  ++selection;
+  stopSweep();
   detail(null);
   const change = state.clip !== id || state.mode !== 'clay';
   state.mode = 'clay'; state.clip = id;
@@ -232,12 +249,12 @@ function wire() {
   const at = e => { const r = el.stage.getBoundingClientRect(); setSplit((e.clientX - r.left) / r.width * 100); };
   el.stage.addEventListener('pointerdown', e => {
     if (state.mode !== 'film' || e.button > 0 || e.target.closest('button')) return;
-    drag = true; gliding++; at(e);
+    drag = true; stopSweep(); at(e);
     try { el.stage.setPointerCapture(e.pointerId); } catch { /* a pointer that is already gone */ }
   });
   el.stage.addEventListener('pointermove', e => { if (drag) at(e); });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) el.stage.addEventListener(type, () => { drag = false; });
-  el.divider.addEventListener('input', () => { gliding++; setSplit(+el.divider.value); });
+  el.divider.addEventListener('input', () => { stopSweep(); setSplit(+el.divider.value); });
 
   // the clip
   const v = el.clip;
@@ -268,6 +285,13 @@ new IntersectionObserver(([e]) => {
   state.seen = e.isIntersecting;
   if (e.isIntersecting) begin();
   sync();
-  if (!e.isIntersecting && state.mode === 'clay') el.clip.pause();
+  if (!e.isIntersecting) stopSweep();
 }, { rootMargin: '300px 0px' }).observe(el.stage);
-document.addEventListener('visibilitychange', sync);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopSweep();
+  sync();
+});
+reduce.addEventListener('change', stopSweep);
+new MutationObserver(() => {
+  if (root.classList.contains('is-beside')) stopSweep();
+}).observe(root, { attributes: true, attributeFilter: ['class'] });
