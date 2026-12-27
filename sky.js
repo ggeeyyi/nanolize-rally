@@ -171,9 +171,11 @@ let cb = null, scrubbing = false;
 /** A frame of the stream has been shown: it is the frame of all three bands. */
 function tick(now, meta) {
   if (meta || !rvfc) cb = null;
-  if (meta || (video.readyState >= 2 && !video.seeking)) {
+  // A queued callback can describe the first frame even after a deep link or
+  // a second seek has requested a new one. Do not flash the old telemetry.
+  if (state.pending == null && video.readyState >= 2 && !video.seeking) {
     state.shown = true;
-    state.frame = clamp(meta ? Math.round(meta.mediaTime * FPS) + 1 : Math.floor(video.currentTime * FPS + 1e-3) + 1, 1, FRAMES);
+    state.frame = clamp(meta && !video.paused ? Math.round(meta.mediaTime * FPS) + 1 : Math.floor(video.currentTime * FPS + 1e-3) + 1, 1, FRAMES);
     paint(); rail();
   }
   watch();
