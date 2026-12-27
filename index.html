@@ -15,16 +15,16 @@
   <link rel="preload" href="media/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/02-mesh.webp" as="image">
   <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=left1">
-  <link rel="stylesheet" href="more.css?v=8">
+  <link rel="stylesheet" href="style.css?v=left2">
+  <link rel="stylesheet" href="more.css?v=9">
   <script defer src="instruments.js"></script>
-  <script type="module" src="i18n.js?v=1"></script>
+  <script type="module" src="i18n.js?v=2"></script>
   <script defer src="rally.js?v=grid1"></script>
   <script type="module" src="stage.js?v=1"></script>
-  <script type="module" src="look.js?v=3"></script>
-  <script type="module" src="pair.js?v=2"></script>
-  <script type="module" src="sky.js?v=2"></script>
-  <script type="module" src="lab.js?v=5"></script>
+  <script type="module" src="look.js?v=4"></script>
+  <script type="module" src="pair.js?v=3"></script>
+  <script type="module" src="sky.js?v=3"></script>
+  <script type="module" src="lab.js?v=6"></script>
   <script type="module" src="rain.js?v=3"></script>
 </head>
 <body>
@@ -65,10 +65,10 @@
           <svg aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="sr-only" role="status" id="quality-status"></span>
         </div>
-        <div class="lang" role="group" aria-label="Language">
-          <button type="button" data-lang="en" lang="en" title="English" aria-pressed="true">EN</button>
-          <button type="button" data-lang="zh-CN" lang="zh-CN" title="简体中文" aria-pressed="false">zh-CN</button>
-        </div>
+        <button type="button" class="lang" id="language" aria-label="CN · Switch to Simplified Chinese" title="切换到简体中文">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2"/><ellipse cx="10" cy="10" rx="3.7" ry="8.2"/><path d="M2 10h16"/></svg>
+          <span>CN</span>
+        </button>
       </div>
     </header>
     <section class="intro">
@@ -151,7 +151,7 @@
         </a>
         <a class="film-link" href="#weather">
           <span class="still"><img src="media/tour/weather.webp" width="640" height="360" alt="" decoding="async" loading="lazy"></span>
-          <span class="film-title">Three weathers<svg aria-hidden="true"><use href="#link"/></svg></span>
+          <span class="film-title">Weather<svg aria-hidden="true"><use href="#link"/></svg></span>
         </a>
         <a class="film-link" href="#physics">
           <span class="still"><img src="media/tour/ride.webp" width="640" height="360" alt="" decoding="async" loading="lazy"></span>
@@ -329,23 +329,23 @@
       <div class="bench">
         <figure class="rig">
           <figcaption>
-            <h2><span class="sky-lead">The same frame,</span> <strong class="sky-name">three weathers</strong></h2>
+            <h2><span class="sky-lead">The same frame,</span> <strong class="sky-name">three skies</strong></h2>
             <div class="chips" role="group" aria-label="Weather shown">
               <button type="button" data-sky="all">All three</button>
               <button type="button" data-sky="rainy">Rainy</button>
-              <button type="button" data-sky="dry">Dry</button>
+              <button type="button" data-sky="cloudy">Cloudy</button>
               <button type="button" data-sky="sunny">Sunny</button>
             </div>
           </figcaption>
           <div class="stage lab-stage sky-stage">
-            <canvas class="lab-view sky-view" width="1280" height="720" role="img" aria-label="The view from behind the driver, cut into three upright bands of the same frame: the Rainy film with drops on the windscreen and a wet road, the Dry film under an even overcast, and the Sunny film with a blue sky and tree shadows on the road."></canvas>
+            <canvas class="lab-view sky-view" width="1280" height="720" role="img" aria-label="The same cockpit frame in three bands. Rainy shows droplets and wet asphalt, Cloudy shows even light, and Sunny shows blue sky and tree shadows."></canvas>
             <video class="sky-film" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
             <span class="label sky-label rainy">Rainy</span>
-            <span class="label sky-label dry">Dry</span>
+            <span class="label sky-label cloudy">Cloudy</span>
             <span class="label sky-label sunny">Sunny</span>
-            <input class="divider" data-edge="a" type="range" min="0" max="100" step="any" value="33.3" aria-label="Divider between Rainy and Dry">
+            <input class="divider" data-edge="a" type="range" min="0" max="100" step="any" value="33.3" aria-label="Divider between Rainy and Cloudy">
             <div class="grip a" aria-hidden="true"><div class="handle"><svg viewBox="0 0 30 16"><use href="#arrows"/></svg></div></div>
-            <input class="divider" data-edge="b" type="range" min="0" max="100" step="any" value="66.7" aria-label="Divider between Dry and Sunny">
+            <input class="divider" data-edge="b" type="range" min="0" max="100" step="any" value="66.7" aria-label="Divider between Cloudy and Sunny">
             <div class="grip b" aria-hidden="true"><div class="handle"><svg viewBox="0 0 30 16"><use href="#arrows"/></svg></div></div>
             <p class="lab-notes"><span class="sky-note" hidden>The films cannot be played in this browser. This is frame 152.</span></p>
             <p class="lab-wait">Fetching the three films</p>
@@ -380,24 +380,24 @@
           </div>
           <div class="knob sky-card">
             <h3 id="sky-title">Wet bend <span>frame 152</span></h3>
-            <p class="hint" id="sky-text" aria-live="polite">In the rain the road carries the trees upside down. Under the dry overcast the same asphalt is matt and evenly lit. In the sun the trees lay shadows across it.</p>
+            <p class="hint" id="sky-text" aria-live="polite">In the rain, trees reflect in the wet bend. Under cloud cover the asphalt looks matte. In sunshine, shadows stretch across the road.</p>
           </div>
         </div>
       </div>
       <div class="lede">
         <div class="words">
-          <h2 class="title" id="weather-title" data-zh="同一段路，三种&lt;em&gt;天气&lt;/em&gt;">One drive, three <em>weathers</em></h2>
-          <p>All three films are the same 40 seconds: one road, one camera, the same 19,201 records of the car. The scene is built for rain or for dry, and Sunny is the dry scene with a sun. Drag the two dividers, or show one weather alone.</p>
+          <h2 class="title" id="weather-title" data-zh="同一段路，三种&lt;em&gt;天气&lt;/em&gt;">One drive, three <em>skies</em></h2>
+          <p>Compare the same 40-second drive in rain, under cloud cover and in sunshine. All three use the same road, camera and 19,201 vehicle records. Drag the dividers to compare them, or select a single view.</p>
         </div>
         <figure class="reel sky-facts">
-          <div class="knob"><h3>What each build changes <span>from the film’s source</span></h3></div>
+          <div class="knob"><h3>What changes with the weather <span>from the film’s source</span></h3></div>
           <table>
-            <thead><tr><td></td><th scope="col">Rainy</th><th scope="col">Dry</th><th scope="col">Sunny</th></tr></thead>
+            <thead><tr><td></td><th scope="col">Rainy</th><th scope="col">Cloudy</th><th scope="col">Sunny</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Scene</th><td>built for rain</td><td>built for dry</td><td>the Dry scene</td></tr>
-              <tr><th scope="row">Sky</th><td>overcast, level 0.84</td><td>overcast, level 1.55</td><td>blue, a sun 65° up</td></tr>
+              <tr><th scope="row">Scene</th><td>built for rain</td><td>built for cloudy</td><td>built for sunny</td></tr>
+              <tr><th scope="row">Sky</th><td>overcast, brightness 0.84</td><td>overcast, brightness 1.55</td><td>blue, a sun 65° up</td></tr>
               <tr><th scope="row">Air</th><td>mist, 94 layers in 385 m</td><td>haze, 0.0010 a metre</td><td>haze hidden</td></tr>
-              <tr><th scope="row">Road</th><td>a film of water, puddles</td><td>dry</td><td>dry</td></tr>
+              <tr><th scope="row">Road</th><td>a film of water, puddles</td><td>no standing water</td><td>no standing water</td></tr>
               <tr><th scope="row">Glass</th><td>drops, wiper sweeping</td><td>no water, wiper parked</td><td>no water, wiper parked</td></tr>
               <tr><th scope="row">Tyres raise</th><td>spray and mud</td><td>dust</td><td>dust</td></tr>
             </tbody>
@@ -405,11 +405,11 @@
         </figure>
       </div>
     </section>
-    <section class="chapter lab is-kept" id="physics" aria-labelledby="physics-title">
+    <section class="chapter lab is-stage" id="physics" aria-labelledby="physics-title">
       <div class="bench">
         <figure class="rig">
           <figcaption>
-            <h2><span class="lab-lead">The chassis on</span> <strong class="lab-road">washboard</strong></h2>
+            <h2><span class="lab-lead">The chassis on</span> <strong class="lab-road">the film’s road</strong></h2>
             <div class="chips" role="group" aria-label="View">
               <button type="button" data-view="front">Front</button>
               <button type="button" data-view="side">Side</button>
@@ -419,8 +419,8 @@
           </figcaption>
           <div class="stage lab-stage">
             <canvas class="lab-view" role="img" aria-label="The film’s clay cutaway of the car: roll cage, driver, wheels with their springs and links, and the camera on its mount, driving along a road. Drag to look around."></canvas>
-            <span class="label lab-source">Model running in your browser</span>
-            <p class="lab-notes"><span class="lab-ghost">Grey: 24 poses a second</span><span class="lab-mag" hidden>Helmet and camera motion drawn 8× larger</span></p>
+            <span class="label lab-source">Replay of the film’s record</span>
+            <p class="lab-notes"><span class="lab-ghost" hidden>Grey: 480 poses a second</span><span class="lab-mag" hidden>Helmet and camera motion drawn 8× larger</span></p>
             <p class="lab-wait">Fetching the film’s 19,201 records and its chassis</p>
             <p class="lab-fail">This picture needs WebGL, which this browser has switched off. The traces below still run.</p>
             <div class="controls"><button class="play lab-play" type="button" aria-label="Pause"></button><button class="zoom" type="button" aria-label="Enlarge the picture" title="Enlarge the picture"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#expand"/></svg></button></div>
@@ -445,7 +445,7 @@
         <figure class="scope">
           <div class="scope-key">
             <span class="key"><i></i>480 records a second</span>
-            <span class="key kept"><i></i><span><span id="kept-n">24</span> poses a second</span></span>
+            <span class="key kept"><i></i><span><span id="kept-n">480</span> poses a second</span></span>
             <span class="frames">one tick, one film frame</span>
           </div>
           <canvas class="scope-view" role="img" aria-label="Five traces over the last two seconds: the road under the front-left tyre, the front-left suspension, the seat, the driver’s helmet and the camera on its mount."></canvas>
@@ -458,7 +458,7 @@
         </div>
         <div class="knobs">
           <div class="knob">
-            <h3>Road <span id="road-note">126 m loop</span></h3>
+            <h3>Road <span id="road-note">40 s of film</span></h3>
             <div class="chips" role="group" aria-label="Road" data-dock>
               <button type="button" data-road="stage">The film’s road</button>
               <button type="button" data-road="tarmac">Wet tarmac</button>
@@ -470,11 +470,11 @@
             <p class="hint" id="road-hint"></p>
           </div>
           <div class="knob">
-            <h3><label for="lab-speed">Speed</label> <span id="speed-note">45 km/h</span></h3>
-            <input id="lab-speed" class="slider" type="range" min="40" max="125" step="1" value="45">
+            <h3><label for="lab-speed">Speed</label> <span id="speed-note">as driven</span></h3>
+            <input id="lab-speed" class="slider" type="range" min="40" max="125" step="1" disabled>
           </div>
           <div class="knob">
-            <h3>Poses kept <span id="keys-note">24 a second</span></h3>
+            <h3>Poses kept <span id="keys-note">480 a second</span></h3>
             <div class="chips" role="group" aria-label="Poses kept a second" data-dock>
               <button type="button" data-keys="24">24</button>
               <button type="button" data-keys="60">60</button>

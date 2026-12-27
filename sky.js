@@ -1,4 +1,4 @@
-// The weather panel: the film's 960 frames as they were rendered three times, Rainy, Dry and Sunny. One stream carries
+// The weather panel: the film's 960 frames as they were rendered three times, Rainy, Cloudy and Sunny. One stream carries
 // the three pictures stacked, so the bands on the stage are always the same frame; two dividers cut the stage into them.
 import {telemetry} from './ride.js';
 
@@ -12,19 +12,19 @@ const THIRD = 100 / 3;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 // Where the two dividers stand for each choice, in percent of the stage: Rainy is left of the first, Sunny right of
-// the second, Dry between them.
-const VIEWS = {all: [THIRD, 2 * THIRD], rainy: [100, 100], dry: [0, 100], sunny: [0, 0]};
-const NAMES = {rainy: 'Rainy', dry: 'Dry', sunny: 'Sunny'};
+// the second, Cloudy between them.
+const VIEWS = {all: [THIRD, 2 * THIRD], rainy: [100, 100], cloudy: [0, 100], sunny: [0, 0]};
+const NAMES = {rainy: 'Rainy', cloudy: 'Cloudy', sunny: 'Sunny'};
 // Every number in the texts is a constant of the film's source (NVlabs/nanolize, branch code2video-rally).
 const PLACES = {
   bend: { frame: 152, title: 'Wet bend',
-    text: 'In the rain the road carries the trees upside down. Under the dry overcast the same asphalt is matt and evenly lit. In the sun the trees lay shadows across it.' },
+    text: 'In the rain, trees reflect in the wet bend. Under cloud cover the asphalt looks matte. In sunshine, shadows stretch across the road.' },
   mist: { frame: 306, title: 'Mist',
-    text: 'The rain’s mist is 94 layers of air within 385 m, so the forest fades with distance. The dry build has a thin haze, 0.0010 a metre. The sunny one hides it.' },
+    text: 'In rain, 94 layers of mist soften the forest over 385 m. The cloudy scene has a light haze at 0.0010 per metre. The sunny scene has clear air.' },
   ford: { frame: 593, title: 'The ford',
-    text: 'Only the rain build has water here: 5 cm of it, brown, thrown over the glass and cleared by the wiper. Dry and Sunny cross the silt a flood left behind.' },
+    text: 'In the rain, the car crosses water 5 cm deep. Muddy spray hits the glass and the wiper clears it. In cloudy and sunny weather, the tyres kick up dust from the silt.' },
   tunnel: { frame: 940, title: 'Spruce tunnel',
-    text: 'The last straight runs between spruces towards a bright slot in the cloud. With the sun 65° up, the slot is blue sky and the trunks lay their shadows across the road.' },
+    text: 'In rainy and cloudy weather, a gap in the clouds lights the last straight. In sunshine, the sun sits 65° above the horizon and the spruces cast shadows across the road.' },
 };
 const WHOLE = { title: 'The whole drive', note: '40 s',
   text: '960 frames, each rendered three times. Gear and speed on the rail are read from the car’s records, which the three films share.' };
@@ -38,14 +38,17 @@ const el = {
 const video = el.film, ctx = el.view.getContext('2d', {alpha: false}), poster = new Image();
 const saving = !!(navigator.connection && navigator.connection.saveData);
 
-const place0 = query.get('place') in PLACES ? query.get('place') : null;
+const place0 = Object.hasOwn(PLACES, query.get('place')) ? query.get('place') : null;
 const frame0 = place0 ? PLACES[place0].frame : clamp(Math.round(+query.get('frame')) || 0, 0, FRAMES);
 const cut0 = (query.get('cut') || '').split(',').map(Number);
 const state = {
   a: THIRD, b: 2 * THIRD, frame: frame0 || OPEN, place: place0 || (frame0 ? null : 'bend'), rate: 1, ride: null,
   wanted: !reduce.matches && !saving && !frame0 && query.get('play') !== '0', seen: false, started: false, shown: false, small: false, pending: null,
 };
-if (query.get('sky') in VIEWS) [state.a, state.b] = VIEWS[query.get('sky')];
+// Keep old links to the overcast render working.
+const skyParam = query.get('sky');
+const initialSky = skyParam === 'dry' ? 'cloudy' : skyParam === 'rain' ? 'rainy' : skyParam;
+if (Object.hasOwn(VIEWS, initialSky)) [state.a, state.b] = VIEWS[initialSky];
 else if (cut0.length === 2 && cut0.every(Number.isFinite)) { state.a = clamp(cut0[0], 0, 100); state.b = clamp(cut0[1], state.a, 100); }
 
 // ---------------------------------------------------------------- the picture
@@ -88,8 +91,8 @@ function glide(to) {
 let said = '';
 function named() {
   const view = Object.keys(VIEWS).find(k => Math.abs(VIEWS[k][0] - state.a) < 0.6 && Math.abs(VIEWS[k][1] - state.b) < 0.6) || '';
-  const open = [state.a > 0.6 && 'rainy', state.b - state.a > 0.6 && 'dry', state.b < 99.4 && 'sunny'].filter(Boolean);
-  const name = open.length === 3 ? 'three weathers' : open.map(k => NAMES[k]).join(' and ');
+  const open = [state.a > 0.6 && 'rainy', state.b - state.a > 0.6 && 'cloudy', state.b < 99.4 && 'sunny'].filter(Boolean);
+  const name = open.length === 3 ? 'three skies' : open.map(k => NAMES[k]).join(' and ');
   if (view + name === said) return;
   said = view + name;
   el.name.textContent = name;
@@ -224,7 +227,7 @@ function wire() {
   el.stage.addEventListener('pointerdown', e => {
     if (e.button > 0 || e.target.closest('button')) return;
     const x = where(e);
-    // two dividers in one place: the one that would open Dry between them
+    // two dividers in one place: the one that would open Cloudy between them
     if (Math.abs(state.a - state.b) < 0.6) drag = state.a > 99 ? 'a' : state.a < 1 ? 'b' : x < state.a ? 'a' : 'b';
     else drag = Math.abs(x - state.a) <= Math.abs(x - state.b) ? 'a' : 'b';
     gliding++; move(x);

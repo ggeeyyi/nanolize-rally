@@ -2,7 +2,7 @@
 // node or a label is exchanged and nothing is rebuilt, so the players, the dividers and every panel keep their state.
 // While Chinese is shown, whatever a script writes afterwards is exchanged as it arrives. English is the default;
 // the choice is kept, and `?lang=zh-CN` opens the page in Chinese.
-import {ZH, RULES, TITLE} from './zh.js?v=1';
+import {ZH, RULES, TITLE} from './zh.js?v=2';
 
 const KEY = 'rally-lang', ATTRS = ['aria-label', 'title', 'alt', 'aria-valuetext'], WITH = ATTRS.map(a => `[${a}]`).join(',');
 const html = document.documentElement, english = document.title;
@@ -88,12 +88,16 @@ const watch = new MutationObserver(list => {
   }
 });
 
-const buttons = [...document.querySelectorAll('[data-lang]')];
+// One action, labelled with the language that will open.
+const toggle = document.getElementById('language');
+const code = toggle.querySelector('span');
 function show(next, keep) {
   const turned = next !== lang;
   lang = next;
   html.lang = lang;
-  for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  code.textContent = zh() ? 'EN' : 'CN';
+  toggle.title = zh() ? 'Switch to English' : '切换到简体中文';
+  toggle.setAttribute('aria-label', zh() ? 'EN · 切换到英语' : 'CN · Switch to Simplified Chinese');
   if (turned) {
     if (zh()) {
       headings(true); over(document.body);
@@ -113,7 +117,7 @@ function show(next, keep) {
   }
   if (turned) for (const fn of listeners) fn(lang);
 }
-for (const b of buttons) b.addEventListener('click', () => show(pick(b.dataset.lang) || 'en', true));
+toggle.addEventListener('click', () => show(zh() ? 'en' : 'zh-CN', true));
 
 let kept = null;
 try { kept = localStorage.getItem(KEY); } catch { /* storage may be closed */ }

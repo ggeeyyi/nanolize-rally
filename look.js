@@ -1,6 +1,8 @@
 // The "look closer" panel: a frame of the film at 3840 x 2160 with the film's own mesh pass under a divider, a view
 // that flies to a detail, and the film's four clay cutaways played in the same stage.
 // The chapter's other stage, the same moment beside GPT-Ada, is pair.js; this file's parts are in `.look-rig`.
+import { detailLayer } from './detail.js?v=1';
+
 const root = document.getElementById('details'), rig = root.querySelector('.look-rig');
 const $ = s => root.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,11 +52,12 @@ const el = {
 };
 const first = query.get('look');
 const state = {
-  mode: first in CLAY ? 'clay' : 'film', detail: first in DETAILS ? first : null, clip: first in CLAY ? first : null,
-  frame: first in DETAILS ? DETAILS[first].frame : first === '152' ? 152 : 306, last: first in DETAILS ? first : 'hands',
-  split: query.has('split') ? Math.min(100, Math.max(0, +query.get('split') || 0)) : first in DETAILS ? DETAILS[first].split : SPLIT, wanted: !reduce.matches, seen: false, started: false, busy: 0,
+  mode: Object.hasOwn(CLAY, first) ? 'clay' : 'film', detail: Object.hasOwn(DETAILS, first) ? first : null, clip: Object.hasOwn(CLAY, first) ? first : null,
+  frame: Object.hasOwn(DETAILS, first) ? DETAILS[first].frame : first === '152' ? 152 : 306, last: Object.hasOwn(DETAILS, first) ? first : 'hands',
+  split: query.has('split') ? Math.min(100, Math.max(0, +query.get('split') || 0)) : Object.hasOwn(DETAILS, first) ? DETAILS[first].split : SPLIT, wanted: !reduce.matches, seen: false, started: false, busy: 0,
 };
 const sharp = new Set();
+const detail = detailLayer(['f', 'm']);
 
 // ---------------------------------------------------------------- the film frame
 const frameEl = id => el.frames.find(f => +f.dataset.frame === id);
@@ -62,16 +65,19 @@ const frameEl = id => el.frames.find(f => +f.dataset.frame === id);
 /** Put a frame's two pictures so that the window `at` fills the stage (or the whole frame does). */
 function place(id, at, glide) {
   const z = at ? 1920 / at[2] : 1, x = at ? -at[0] / 1920 * z * 100 : 0, y = at ? -at[1] / 1080 * z * 100 : 0;
-  for (const im of frameEl(id).querySelectorAll('img')) {
-    im.style.transition = glide && !reduce.matches ? '' : 'none';
+  const frame = frameEl(id);
+  const animate = glide && !reduce.matches;
+  if (state.started) detail(at ? 'look-' + state.detail : null, frame.querySelectorAll('.look-final, .look-mesh'), animate ? FLIGHT : 0);
+  for (const im of frame.querySelectorAll('img:not([data-detail])')) {
+    im.style.transition = animate ? '' : 'none';
     im.style.transform = `translate(${x.toFixed(4)}%, ${y.toFixed(4)}%) scale(${z.toFixed(4)})`;
   }
-  if (glide) state.busy = performance.now() + FLIGHT + 100;
+  state.busy = animate ? performance.now() + FLIGHT : 0;
 }
 
 /** Fetch a frame's pictures: the 1280-wide copies first if they are not there yet, then the 3840-wide ones in their place. */
 function fetchFrame(id) {
-  const imgs = [...frameEl(id).querySelectorAll('img')];
+  const imgs = [...frameEl(id).querySelectorAll('img:not([data-detail])')];
   const small = Promise.all(imgs.map(im => {
     if (!im.getAttribute('src')) im.src = im.dataset.small;
     return im.decode ? im.decode().catch(() => {}) : Promise.resolve();
@@ -132,7 +138,9 @@ function showFilm(detail) {
     place(id, null, false);
     for (const f of el.frames) f.classList.toggle('on', +f.dataset.frame === id);
     void frameEl(id).offsetWidth;
-    if (state.detail && DETAILS[state.detail].frame === id) requestAnimationFrame(() => place(id, DETAILS[state.detail].at, true));
+    if (state.detail) requestAnimationFrame(() => {
+      if (state.mode === 'film' && DETAILS[state.detail]?.frame === id) place(id, DETAILS[state.detail].at, true);
+    });
   });
 }
 
@@ -147,6 +155,7 @@ function sync() {
   if (state.wanted && state.seen && !document.hidden) el.clip.play().catch(() => {}); else el.clip.pause();
 }
 function showClay(id) {
+  detail(null);
   const change = state.clip !== id || state.mode !== 'clay';
   state.mode = 'clay'; state.clip = id;
   if (change) {
@@ -247,6 +256,7 @@ function begin() {
   if (state.started) return;
   state.started = true;
   fetchFrame(state.frame).then(() => root.classList.add('has-view'));
+  if (state.mode === 'film' && state.detail) place(state.frame, DETAILS[state.detail].at, false);
 }
 
 wire();

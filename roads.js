@@ -44,7 +44,7 @@ export const ROADS = {
       const at = 8 + 11 * j, side = j % 2 ? -0.81 : 0.81, patch = j % 3 === 2;
       for (let k = Math.floor((at - 1) / DS); k < (at + 1) / DS; k++) for (let m = 0; m < NY; m++) {
         const y = Y0 + m * DY, s = k * DS;
-        H[(k % ns) * NY + m] += patch ? 0.035 * bell((s - at) / 0.3) : -0.06 * bell((s - at) / 0.42) * bell((y - side) / 0.55);
+        H[(k % ns) * NY + m] += patch ? 0.035 * bell((s - at) / 0.3) : -0.07 * bell((s - at) / 0.48) * bell((y - side) / 0.62);
       }
     }
   }},

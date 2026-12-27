@@ -34,9 +34,11 @@ svg{display:block}
   --air:clamp(36px,6.2vw,128px);--above:clamp(4px,.7svh,12px);
   --fixed:calc(2 * var(--pad) + var(--bar) + var(--above) + 2 * var(--heading) + var(--gap) + var(--rail));
   --room:clamp(200px,(100svh - var(--fixed)) / 1.125,1280px);
+  --limit:92vw;
+  --page-width:min(var(--limit),calc(var(--side) + var(--air) + var(--room)),1480px);
 }
 .shell{
-  width:min(92vw,calc(var(--side) + var(--air) + var(--room)));
+  width:var(--page-width);
   min-height:100svh;margin:auto;padding-block:var(--pad);
   display:grid;grid-template-columns:minmax(0,1fr) var(--side);
   grid-template-rows:var(--bar) auto auto;gap:var(--above) var(--air);
@@ -184,7 +186,7 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
 #rate:hover{color:#588c00}
 @media(orientation:landscape) and (max-width:1100px){
   :root{--side:clamp(245px,30vw,330px);--air:4vw}
-  .shell{width:min(95vw,calc(var(--side) + var(--air) + var(--room)))}
+  :root{--limit:95vw}
   .resources{gap:4.5cqi;font-size:clamp(11.5px,4.1cqi,13px)}
 }
 @media(orientation:landscape) and (min-height:571px){
@@ -203,23 +205,26 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
 }
 @media(orientation:landscape) and (max-height:570px){
   :root{--pad:4px;--above:1px;--bar:33px;--heading:23px;--gap:3px;--rail:28px;--side:clamp(232px,31vw,305px);--air:4vw;--room:max(172px,(100svh - var(--fixed)) / 1.125)}
-  .shell{width:min(96vw,calc(var(--side) + var(--air) + var(--room)));
+  :root{--page-width:min(94vw,calc(var(--room) + 480px))}
+  .shell{
+    grid-template-columns:minmax(0,var(--room)) minmax(0,1fr);
     grid-template-areas:"nav nav" "films intro" "gallery gallery";
     grid-template-rows:var(--bar) calc(100svh - var(--bar) - 2 * var(--pad) - var(--above)) auto}
   .intro{align-self:center}
+  h1{font-size:min(12.6cqi,10.5svh)}
   .gallery{margin-block:20px}
   .brand{font-size:18px}.switches label{min-height:28px}
   p{font-size:13px;margin-top:10px;line-height:1.4}
   .resources{margin-top:9px;gap:4cqi;font-size:clamp(11px,4.2cqi,13px)}
 }
 @media(orientation:landscape){
-  .mast{justify-content:flex-start;gap:clamp(8px,2svh,30px)}
+  .mast{justify-content:flex-start;gap:clamp(22px,3.2vw,58px)}
 }
 @media(orientation:landscape) and (min-width:1101px) and (min-height:571px){
   .brand{font-size:clamp(22px,2.95svh,31px)}
   .toolbar{font-size:clamp(12.5px,1.68svh,15px)}
-  .toolbar,.switches{gap:clamp(14px,2.35svh,32px)}
-  .quality:before{margin-right:clamp(12px,1.9svh,28px)}
+  .toolbar,.switches{gap:clamp(24px,2.55vw,46px)}
+  .quality:before{margin-right:clamp(12px,1.15vw,20px)}
 }
 @media(orientation:portrait){
   :root{--pad:clamp(8px,1svh,14px);--bar:clamp(42px,5svh,56px);--above:0px;
@@ -227,7 +232,8 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
     --reserve:clamp(170px,22.2svh,224px);
     --room:max(246px,(100svh - var(--fixed) - var(--reserve)) / 1.125);
   }
-  .shell{width:min(94vw,var(--room),1120px);min-height:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"nav" "intro" "films" "gallery";grid-template-rows:var(--bar) auto auto auto}
+  :root{--page-width:min(94vw,var(--room),1120px)}
+  .shell{min-height:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"nav" "intro" "films" "gallery";grid-template-rows:var(--bar) auto auto auto}
   .gallery{margin:22px var(--inset,0px) 20px}
   .brand{font-size:21px}
   .intro{padding-block:clamp(10px,1.8svh,20px) 4px}
@@ -237,7 +243,7 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
 }
 @media(orientation:portrait) and (max-width:635px){
   :root{--inset:clamp(10px,3.7vw,18px)}
-  .shell{width:min(100%,max(380px,var(--room)))}
+  :root{--page-width:min(100%,max(380px,var(--room)))}
   .pair{max-width:var(--room)}
   .intro,figcaption,.instruments{padding-inline:var(--inset)}
   .mast{margin-inline:var(--inset)}
@@ -260,7 +266,7 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
   .resources a{min-height:23px}
 }
 @media(max-width:900px),(max-height:570px){
-  .toolbar,.switches{gap:16px}
+  .toolbar,.switches{gap:clamp(16px,2.4vw,20px)}
   .toolbar{font-size:12.5px}
   .switches label{gap:6px}
   .switches input{--knob:11px;--travel:11px;--rim:2px}
@@ -275,7 +281,7 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
   .shell{container:site / inline-size}
 }
 @container site (max-width:455px){
-  .toolbar,.switches{gap:2.55cqi}
+  .toolbar,.switches{gap:3.3cqi}
   .toolbar{font-size:clamp(10px,3.1cqi,12.5px)}
   .switches label{gap:1.5cqi;min-height:30px}
   .switches input{--knob:clamp(9px,2.7cqi,11px);--travel:var(--knob);--rim:2px}
@@ -285,7 +291,7 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
 }
 
 @container site (max-width:352px){
-  .toolbar,.switches{gap:2.2cqi}
+  .toolbar,.switches{gap:2.6cqi}
   .switches label{gap:1.3cqi}
   .quality:before{margin-right:2cqi}
 }
@@ -325,6 +331,10 @@ h2{position:relative}
 .ada-only .active-ada{display:block;white-space:nowrap}
 @container (max-width:280px){.resources{gap:3cqi}.resources a{gap:.2em}.rpm{display:none}}
 @container (max-width:238px){.nvidia,.openai{width:16%}h2{font-size:10px}.rpm{display:none}}
+@container (max-width:202px){
+  #ours-title{gap:4px}
+  #ours-title h2{font-size:min(9px,5.1cqw)}
+}
 /* Keep inactive comparison controls out of the viewport when WebKit falls back to a fixed player. */
 html.expanded .pair :is(figcaption,.instruments,.compare:not(:has(.fallback))){display:none}
 html.expanded .gallery{visibility:hidden}

@@ -18,11 +18,11 @@
 }
 /* A chapter gives its picture about six tenths of the window and the words the rest. */
 .more{
-  --lede:clamp(290px,28vw,520px);--gutter:clamp(28px,4vw,72px);
-  --view:min(92vw - var(--lede) - var(--gutter),1400px,(100svh - var(--heading) - var(--rail) - 70px) * 16 / 9);
-  width:calc(var(--view) + var(--gutter) + var(--lede));margin:0 auto;padding-bottom:clamp(20px,4svh,56px);
+  --lede:clamp(288px,calc(var(--page-width) * .33),488px);--gutter:clamp(28px,calc(var(--page-width) * .045),68px);
+  --view:calc(var(--page-width) - var(--lede) - var(--gutter));
+  width:var(--page-width);margin:0 auto;padding-bottom:clamp(20px,4svh,56px);
 }
-/* A short window is a phone on its side: the words give the picture room. */
+/* Keep room for the picture beside the text on short screens. */
 @media(orientation:landscape) and (max-height:570px){.more{--lede:clamp(210px,31vw,290px)}}
 .chapter{
   position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--lede);column-gap:var(--gutter);align-items:start;
@@ -183,13 +183,13 @@
 .pair-card .hint{min-height:5.8em}
 @media(prefers-reduced-motion:reduce){.pair-cell img{transition:none!important}}
 
-/* Three weathers: one frame in three upright bands, two dividers. */
+/* Weather: one frame in three upright bands, two dividers. */
 .sky-stage{cursor:ew-resize;--a:33.333%;--b:66.667%}
 .sky .sky-view{cursor:ew-resize}
 .sky-film{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 .sky-stage .label{z-index:1}
 .sky-label.rainy{clip-path:inset(0 calc(100% - var(--a)) 0 0)}
-.sky-label.dry{left:var(--a);clip-path:inset(0 calc(100% - var(--b) + var(--a)) 0 0)}
+.sky-label.cloudy{left:var(--a);clip-path:inset(0 calc(100% - var(--b) + var(--a)) 0 0)}
 .sky-label.sunny{clip-path:inset(0 0 0 var(--b));text-align:right}
 .sky-stage .grip.a{--split:var(--a)}
 .sky-stage .grip.b{--split:var(--b)}
@@ -213,6 +213,17 @@
 .sky-facts thead th{font-weight:600;color:var(--ink)}
 .sky-facts tbody th{font-weight:500;color:var(--muted)}
 .sky-facts tr>:last-child{padding-right:0}
+
+@media(orientation:landscape) and (max-height:570px), (orientation:landscape) and (max-width:700px){
+  .sky .bench .knobs{grid-template-columns:minmax(0,1fr);gap:12px}
+  .sky .bench .chips{flex-wrap:wrap}
+  .sky .bench .chips button{padding-inline:.65em}
+}
+@media(max-width:300px), (orientation:landscape) and (max-height:570px), (orientation:landscape) and (max-width:700px){
+  .rig figcaption{min-height:var(--heading);height:auto;flex-wrap:wrap;row-gap:0}
+  .rig figcaption .chips{max-width:100%;flex-wrap:wrap}
+  .rig h2{flex-shrink:0;max-width:100%}
+}
 
 /* A picture can take the whole window. The chapter's first choices come along under it. */
 html.is-zoomed{overflow:hidden}
@@ -267,7 +278,6 @@ html.is-zoomed{overflow:hidden}
   :root{--reserve:clamp(226px,28.6svh,284px)}
   .shell{grid-template-areas:"nav" "intro" "gallery" "films"}
   .tour{margin:0 var(--inset,0px) clamp(2px,.6svh,8px)}
-  .more{width:min(94vw,var(--room),1120px)}
   .chapter{display:flex;flex-direction:column;align-items:stretch;padding-block:clamp(16px,2.6svh,28px) clamp(26px,4svh,44px)}
   .bench,.lede{display:contents}
   .words{order:1}.rig{order:2;margin-top:clamp(6px,1.2svh,14px)}.knobs{order:3;margin-top:clamp(10px,1.8svh,20px)}.scope{order:4;margin-top:clamp(14px,2.4svh,26px)}
@@ -285,7 +295,6 @@ html.is-zoomed{overflow:hidden}
 @media(orientation:portrait) and (max-height:750px){:root{--reserve:196px}}
 @media(orientation:portrait) and (max-height:610px){:root{--reserve:172px}}
 @media(orientation:portrait) and (max-width:635px){
-  .more{width:min(100%,max(380px,var(--room)))}
   .words,.knobs,.scope,.clay,.sky-facts,.films-in{padding-inline:var(--inset)}
 }
 @container (max-width:620px){
@@ -312,39 +321,35 @@ html.is-zoomed{overflow:hidden}
   .rig figcaption .chips button{padding:.42em .6em}
 }
 
-/* The page's two languages, beside the playback controls. The one shown wears the page's green chip. */
-.lang{display:flex;align-items:center;flex:none;margin-left:calc(-1 * clamp(2px,.5vw,10px))}
-.lang:before{content:"";height:1.22em;width:1px;margin-right:clamp(8px,1.1vw,20px);background:var(--rule)}
-.lang button{position:relative;isolation:isolate;min-height:28px;padding:.2em .72em;color:var(--body);white-space:nowrap;transition:color .15s}
-.lang button:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--key);clip-path:polygon(.5em 0,100% 0,calc(100% - .5em) 100%,0 100%);opacity:0;transition:opacity .15s}
-.lang button:hover{color:#558500}
-.lang button[aria-pressed=true]{color:#050606}
-.lang button[aria-pressed=true]:before{opacity:1}
-.lang button:focus-visible{outline-offset:1px}
+/* One switch, with the destination language in the current view. */
+.lang{
+  display:inline-flex;align-items:center;justify-content:center;gap:.46em;flex:none;
+  min-width:4.65em;min-height:32px;padding:.32em .72em;
+  font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums;
+  color:var(--ink);border:1px solid var(--rule);border-radius:999px;
+  background:#fff;transition:border-color .18s,background-color .18s
+}
+.lang svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.45}
+.lang:is(:hover,:focus-visible){border-color:#6faa0a;background:#f3f9e8}
+.lang:active{background:#e6f2d1}
 @media(orientation:portrait) and (max-width:635px){
-  /* a phone's bar is full: the switch hangs under its rule at the right, level with the title, which leaves it room */
-  .lang{position:absolute;right:0;top:calc(100% + clamp(10px,1.8svh,20px) + 1px);z-index:3;margin:0;font-size:11.5px}
-  .lang:before{display:none}
-  .lang button{min-height:26px;padding:.2em .62em}
+  .lang{position:absolute;right:0;top:calc(100% + clamp(10px,1.8svh,20px) + 1px);z-index:3;font-size:12px}
   h1{font-size:min(12.35cqi,5.05svh,52px,14.4cqi - 13px)}
 }
 @media(orientation:portrait) and (max-width:635px) and (max-height:750px){
-  .lang{top:calc(100% + 8px)}
+  .lang{top:calc(100% + 7px);min-height:28px}
   h1{font-size:min(11.85cqi,4.75svh,14.4cqi - 13px)}
 }
 @media(orientation:landscape) and (max-width:900px) and (max-height:570px),(orientation:landscape) and (max-width:760px){
-  /* a phone on its side: no rule before the switch, and less air between the controls, so the bar ends on its hairline */
-  .toolbar,.switches{gap:10px}
+  .mast{gap:clamp(10px,2.2vw,19px)}
+  .toolbar,.switches{gap:clamp(10px,1.8vw,16px)}
   .quality:before{margin-right:8px}
-  .lang{margin-left:0}
-  .lang:before{display:none}
-  .lang button{padding:.2em .5em}
+  .lang{min-height:27px;font-size:11.5px}
 }
 @media(orientation:landscape) and (max-width:640px){
-  .toolbar,.switches{gap:8px}
-  .quality:before{margin-right:6px}
-  .lang{font-size:11.5px}
-  .lang button{padding:.2em .42em}
+  .toolbar,.switches{gap:9px}
+  .quality:before{margin-right:5px}
+  .lang{font-size:11.5px;padding-inline:.44em;min-width:4em}
 }
 
 /* Simplified Chinese: Latin and figures keep the page's faces and the system's Chinese faces stand behind them.

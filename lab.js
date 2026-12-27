@@ -1,8 +1,8 @@
 // The ride laboratory: the car's frame on a road, driven by the film's 480 Hz record or by the same model run
 // live on a test road. One picture of the frame, one scope that follows a bump from the road to the lens.
 import {Ride, CAR, G, RATE, SUB, telemetry} from './ride.js';
-import {ROADS, RIPPLE, DS, table, height, meanAlong} from './roads.js?v=2';
-import {tr, onLang} from './i18n.js?v=1';
+import {ROADS, RIPPLE, DS, table, height, meanAlong} from './roads.js?v=3';
+import {tr, onLang} from './i18n.js?v=2';
 
 const root = document.getElementById('physics');
 const $ = s => root.querySelector(s);
@@ -37,12 +37,11 @@ function kept(t, keys, out) {                   // the same run with `keys` pose
 
 // ---- state --------------------------------------------------------------------------------------------------------
 const pick = (name, list, fallback) => list.includes(query.get(name)) ? query.get(name) : fallback;
-// The chapter opens on the washboard, seen at the wheel: its ripples arrive about as often as the wheels hop, which is
-// where 24 poses a second lose the motion. The film's own record is one press away.
+// Start with the recorded run at its native rate. Deep links can still select any test road and view.
 const state = {
-  road: pick('road', Object.keys(ROADS), 'washboard'), kmh: clamp(Math.round(+query.get('kmh')) || 0, 0, 125),
-  keys: +pick('keys', ['24', '60', '120', '480'], '24'), rate: +pick('rate', ['1', '0.25', '0.05'], '1'),
-  shake: query.get('shake') === '8' ? 8 : 1, view: pick('view', ['front', 'side', 'wheel', 'driver'], 'wheel'),
+  road: pick('road', Object.keys(ROADS), 'stage'), kmh: clamp(Math.round(+query.get('kmh')) || 0, 0, 125),
+  keys: +pick('keys', ['24', '60', '120', '480'], '480'), rate: +pick('rate', ['1', '0.25', '0.05'], '1'),
+  shake: query.get('shake') === '8' ? 8 : 1, view: pick('view', ['front', 'side', 'wheel', 'driver'], 'front'),
   playing: !reduce.matches && query.get('play') !== '0', t: +query.get('t') || 0, visible: false,
 };
 if (state.kmh && state.kmh < 40) state.kmh = 40;
@@ -591,7 +590,7 @@ const HINTS = {
   tarmac: () => 'Wet tarmac in fair repair. Most of its ripple ends in the tyres.',
   gravel: () => 'Loose gravel, rough at every scale from a hand to a car length.',
   washboard: k => `Ripples ${RIPPLE} m apart. At ${k} km/h they arrive ${(k / 3.6 / RIPPLE).toFixed(1)} times a second; the wheels hop near ${CAR.hopHz.toFixed(0)}.`,
-  potholes: () => 'A hole or a raised patch every 11 m, left and right in turn.',
+  potholes: () => 'The tyres meet a pothole or a raised patch every 11 m, alternating sides. Each pothole is 96 cm long and 7 cm deep.',
   brow: k => k >= 95 ? 'Two crests. At this speed all four wheels leave the road over them.' : 'Two crests. Above 95 km/h all four wheels leave the road over them.',
 };
 function describe() {
@@ -602,7 +601,8 @@ function describe() {
   el.roadNote.textContent = stage ? '40 s of film' : ROADS[state.road].L + ' m loop';
   el.hint.textContent = HINTS[state.road](kmh);
   el.speed.disabled = stage;
-  if (!stage) { el.speed.value = kmh; el.speedNote.textContent = kmh + ' km/h'; el.speed.style.setProperty('--fill', (kmh - 40) / 85 * 100 + '%'); }
+  if (stage) el.speedNote.textContent = 'as driven';
+  else { el.speed.value = kmh; el.speedNote.textContent = kmh + ' km/h'; el.speed.style.setProperty('--fill', (kmh - 40) / 85 * 100 + '%'); }
   el.keysNote.textContent = keys + ' a second';
   el.keysHint.textContent = keys >= RATE ? 'Every record is kept, twenty to a film frame.'
     : keys === 24 ? `Grey keeps one pose a film frame and joins them with straight lines. The wheels hop ${CAR.hopHz.toFixed(0)} times a second: too fast for 24 poses to follow.`

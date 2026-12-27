@@ -1,7 +1,9 @@
 // "Look closer", beside GPT-Ada: one moment of the Rainy film next to the reference at the same elapsed time, each
 // film's render over its own mesh pass, and a view that flies all four pictures to the same part.
-// Both films are shown at 1920 x 1080, the size of the GPT-Ada pictures; ours is scaled down from 3840 x 2160.
+// The moving previews share a 1920 x 1080 grid. The detail windows use the original 1080p and 4K sources.
 // The chapter has two stages, the film on its own (look.js) and this one; this file also switches between them.
+import { detailLayer } from './detail.js?v=1';
+
 const root = document.getElementById('details'), rig = root.querySelector('.duo');
 const $ = s => root.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -27,6 +29,7 @@ const PAIRS = {
 const WHOLE = 'Our frame and the GPT-Ada picture at the same elapsed time, each over its own mesh pass.';
 // the four pictures of a frame, in the order of the cells: reference, ours, and under them the two mesh passes
 const KINDS = ['a', 'n', 'am', 'nm'];
+const detail = detailLayer(['a', 'f', 'am', 'm']);
 
 const el = {
   stage: $('.pair-stage'), imgs: [...root.querySelectorAll('.pair-cell img')], lead: $('.pair-lead'), name: $('.pair-name'),
@@ -35,16 +38,18 @@ const el = {
 };
 const first = query.get('pair');
 const state = {
-  pair: first in PAIRS ? first : first === 'whole' || first === '152' ? null : 'hands', last: first in PAIRS ? first : 'hands',
-  frame: first in PAIRS ? PAIRS[first].frame : first === '152' ? 152 : 306, shown: 0, started: false, busy: 0,
+  pair: Object.hasOwn(PAIRS, first) ? first : first === 'whole' || first === '152' ? null : 'hands', last: Object.hasOwn(PAIRS, first) ? first : 'hands',
+  frame: Object.hasOwn(PAIRS, first) ? PAIRS[first].frame : first === '152' ? 152 : 306, shown: 0, started: false, busy: 0,
 };
 
 /** Put the four pictures so that the pair's windows fill their cells (or the whole frames do). */
 function place(glide) {
   const p = PAIRS[state.pair];
+  const animate = glide && !reduce.matches;
+  detail(p ? 'pair-' + state.pair : null, el.imgs.map(im => im.parentElement), animate ? FLIGHT : 0);
   el.imgs.forEach((im, i) => {
     const at = p ? (i % 2 ? p.ours : p.ada) : null, z = p ? 1920 / p.wide : 1;
-    im.style.transition = glide && !reduce.matches ? '' : 'none';
+    im.style.transition = animate ? '' : 'none';
     im.style.transform = at ? `translate(${(-at[0] / 1920 * z * 100).toFixed(4)}%, ${(-at[1] / 1080 * z * 100).toFixed(4)}%) scale(${z.toFixed(4)})` : 'none';
   });
 }

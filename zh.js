@@ -27,7 +27,7 @@ export const ZH = new Map(Object.entries({
   'Jump to': '跳转到',
   'Look closer': '放大看细节',
   'Beside GPT-Ada': '与 GPT-Ada 并排',
-  'Three weathers': '三种天气',
+  'Weather': '三种天气',
   '480 Hz ride': '480 Hz 车身仿真',
   'Rain on the glass': '玻璃上的雨',
   'More films': '更多影片',
@@ -180,18 +180,18 @@ export const ZH = new Map(Object.entries({
   'both whole frames': '两幅整帧',
   'Our frame and the GPT-Ada picture at the same elapsed time, each over its own mesh pass.': '同一时刻我们的一帧和 GPT-Ada 的画面，各自叠在自己的网格通道上。',
 
-  // ---- three weathers
+  // ---- three skies
   'The same frame,': '同一帧',
-  'three weathers': '三种天气',
+  'three skies': '三种天气',
   'Weather shown': '显示的天气',
   'All three': '三种并排',
   'Rainy': '雨天',
-  'Dry': '干燥',
+  'Cloudy': '阴天',
   'Sunny': '晴天',
-  'The view from behind the driver, cut into three upright bands of the same frame: the Rainy film with drops on the windscreen and a wet road, the Dry film under an even overcast, and the Sunny film with a blue sky and tree shadows on the road.':
-    '从车手身后看去的画面，同一帧被切成三条竖带：雨天版挡风玻璃上有雨滴、路面湿滑，干燥版是均匀的阴天，晴天版有蓝天和路上的树影。',
-  'Divider between Rainy and Dry': '雨天与干燥之间的分隔线',
-  'Divider between Dry and Sunny': '干燥与晴天之间的分隔线',
+  'The same cockpit frame in three bands. Rainy shows droplets and wet asphalt, Cloudy shows even light, and Sunny shows blue sky and tree shadows.':
+    '同一帧座舱画面分成三栏。雨天能看到玻璃上的雨滴和湿路，阴天光线均匀，晴天能看到蓝天和树影。',
+  'Divider between Rainy and Cloudy': '雨天与阴天之间的分隔线',
+  'Divider between Cloudy and Sunny': '阴天与晴天之间的分隔线',
   'The films cannot be played in this browser. This is frame 152.': '此浏览器无法播放这些影片。这里显示的是第 152 帧。',
   'Fetching the three films': '正在加载三部影片',
   'The three films did not arrive.': '三部影片未能加载。',
@@ -204,35 +204,35 @@ export const ZH = new Map(Object.entries({
   'Mist': '雾',
   'The ford': '涉水处',
   'Spruce tunnel': '云杉隧道',
-  'In the rain the road carries the trees upside down. Under the dry overcast the same asphalt is matt and evenly lit. In the sun the trees lay shadows across it.':
-    '雨天里，路面倒映着树木。干燥的阴天下，同一段柏油路是哑光的，受光均匀。晴天里，树把影子投在路上。',
-  'The rain’s mist is 94 layers of air within 385 m, so the forest fades with distance. The dry build has a thin haze, 0.0010 a metre. The sunny one hides it.':
-    '雨天版的雾是 385 m 内的 94 层空气，所以森林随距离渐渐隐去。干燥版有一层薄霾，每米 0.0010。晴天版不显示它。',
-  'Only the rain build has water here: 5 cm of it, brown, thrown over the glass and cleared by the wiper. Dry and Sunny cross the silt a flood left behind.':
-    '只有雨天版这里有水：深 5 cm，褐色，泼上玻璃后被雨刮刮净。干燥版和晴天版驶过的是洪水退去后留下的淤泥。',
-  'The last straight runs between spruces towards a bright slot in the cloud. With the sun 65° up, the slot is blue sky and the trunks lay their shadows across the road.':
-    '最后一段直路夹在云杉之间，通向云层里一道明亮的缺口。太阳高度 65° 时，这道缺口是蓝天，树干把影子横在路上。',
+  'In the rain, trees reflect in the wet bend. Under cloud cover the asphalt looks matte. In sunshine, shadows stretch across the road.':
+    '雨天，湿滑的弯道倒映着树木。阴天，柏油路面呈哑光。晴天，树影横穿路面。',
+  'In rain, 94 layers of mist soften the forest over 385 m. The cloudy scene has a light haze at 0.0010 per metre. The sunny scene has clear air.':
+    '雨天，385 米内的 94 层雾让远处的树林渐渐隐去。阴天有一层薄霾，密度为每米 0.0010。晴天视野清晰。',
+  'In the rain, the car crosses water 5 cm deep. Muddy spray hits the glass and the wiper clears it. In cloudy and sunny weather, the tyres kick up dust from the silt.':
+    '雨天，车轮驶过 5 厘米深的积水，泥水溅上挡风玻璃，随即被雨刮扫开。阴天和晴天，车轮驶过干涸的泥沙，扬起尘土。',
+  'In rainy and cloudy weather, a gap in the clouds lights the last straight. In sunshine, the sun sits 65° above the horizon and the spruces cast shadows across the road.':
+    '雨天和阴天，云层缝隙透出的光照亮最后一段直路。晴天，太阳高度角为 65°，云杉的影子横穿路面。',
   'The whole drive': '整段行程',
   '960 frames, each rendered three times. Gear and speed on the rail are read from the car’s records, which the three films share.':
     '960 帧，每帧渲染了三遍。仪表条上的挡位和车速读自车辆记录，三部影片共用同一份。',
-  'All three films are the same 40 seconds: one road, one camera, the same 19,201 records of the car. The scene is built for rain or for dry, and Sunny is the dry scene with a sun. Drag the two dividers, or show one weather alone.':
-    '三部影片是同样的 40 秒：同一条路、同一台摄像机、同样的 19,201 条车辆记录。场景分别按雨天和干燥搭建，晴天版是干燥场景加上太阳。拖动两条分隔线，或只看其中一种天气。',
-  'What each build changes': '各版本的差别',
+  'Compare the same 40-second drive in rain, under cloud cover and in sunshine. All three use the same road, camera and 19,201 vehicle records. Drag the dividers to compare them, or select a single view.':
+    '同一段 40 秒的拉力赛，分别在雨天、阴天和晴天下呈现。三版共用同一条赛道、同一台相机和 19,201 条车辆记录。拖动分隔线进行对比，或单独查看一种天气。',
+  'What changes with the weather': '不同天气下的变化',
   'from the film’s source': '取自影片源码',
   'Scene': '场景',
   'built for rain': '按雨天搭建',
-  'built for dry': '按干燥搭建',
-  'the Dry scene': '沿用干燥场景',
+  'built for cloudy': '按阴天搭建',
+  'built for sunny': '按晴天搭建',
   'Sky': '天空',
-  'overcast, level 0.84': '阴天，亮度 0.84',
-  'overcast, level 1.55': '阴天，亮度 1.55',
+  'overcast, brightness 0.84': '阴云，亮度 0.84',
+  'overcast, brightness 1.55': '阴云，亮度 1.55',
   'blue, a sun 65° up': '蓝天，太阳高度 65°',
   'Air': '空气',
   'mist, 94 layers in 385 m': '雾，385 m 内 94 层',
   'haze, 0.0010 a metre': '薄霾，每米 0.0010',
   'haze hidden': '不显示薄霾',
   'a film of water, puddles': '一层水膜，有水洼',
-  'dry': '干燥',
+  'no standing water': '无积水',
   'Glass': '玻璃',
   'drops, wiper sweeping': '有雨滴，雨刮摆动',
   'no water, wiper parked': '无水，雨刮停放',
@@ -294,7 +294,7 @@ export const ZH = new Map(Object.entries({
   'The film’s own 40 seconds: 1,014 m of wet road, replayed from its 19,201 records.': '影片自己的 40 秒：1,014 m 湿滑路面，按它的 19,201 条记录回放。',
   'Wet tarmac in fair repair. Most of its ripple ends in the tyres.': '路况尚可的湿柏油路。它的细小起伏大多被轮胎吸收。',
   'Loose gravel, rough at every scale from a hand to a car length.': '松散的砂石路，从巴掌大小到一个车身长度，各个尺度上都不平。',
-  'A hole or a raised patch every 11 m, left and right in turn.': '每隔 11 m 一个坑或一块凸起的补丁，左右交替。',
+  'The tyres meet a pothole or a raised patch every 11 m, alternating sides. Each pothole is 96 cm long and 7 cm deep.': '路面每隔 11 米出现一处坑洼或凸起，左右交替。每个坑长 96 厘米、深 7 厘米。',
   'Two crests. At this speed all four wheels leave the road over them.': '两道坡顶。这个车速下，过坡时四个车轮都会离地。',
   'Two crests. Above 95 km/h all four wheels leave the road over them.': '两道坡顶。车速超过 95 km/h 时，过坡时四个车轮都会离地。',
   'Every record is kept, twenty to a film frame.': '保留每一条记录，影片每帧二十条。',
@@ -364,7 +364,7 @@ export const RULES = [
   [/^([\d.]+) s in,$/, m => `${m[1]} 秒处`],
   [/^Fly to (.+)$/, (m, say) => `飞到${say(m[1]) ?? m[1]}`],
   [/^Mesh on the left (\d+) percent of the picture$/, m => `网格占画面左侧 ${m[1]}%`],
-  [/^(Rainy|Dry|Sunny) and (Rainy|Dry|Sunny)$/, (m, say) => `${say(m[1])}和${say(m[2])}`],
+  [/^(Rainy|Cloudy|Sunny) and (Rainy|Cloudy|Sunny)$/, (m, say) => `${say(m[1])}和${say(m[2])}`],
   [/^Rainy fills (\d+) percent of the picture from the left$/, m => `雨天从左侧占画面 ${m[1]}%`],
   [/^Sunny fills (\d+) percent of the picture from the right$/, m => `晴天从右侧占画面 ${m[1]}%`],
   [/^(\d+) m loop$/, m => `${m[1]} m 环路`],
